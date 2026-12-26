@@ -153,46 +153,50 @@ test.describe("IvritEar Android PWA Black-Box E2E", () => {
 
     await expect(page.getByText("Listening · Hebrew Only")).toBeVisible();
 
-    // Simulate Russian and English utterances -> must be ignored silently
+    // Simulate Russian and English utterances silently ignored via ignore_non_hebrew tool
     await page.evaluate(() => {
       const dc = (window as unknown as { __MOCK_DC__: { onmessage: (ev: { data: string }) => void } }).__MOCK_DC__;
       dc.onmessage({
         data: JSON.stringify({
-          type: "conversation.item.input_audio_transcription.completed",
-          item_id: "ru_1",
-          transcript: "Привет, как дела?",
+          type: "response.function_call_arguments.done",
+          name: "ignore_non_hebrew",
+          arguments: JSON.stringify({ language: "russian" }),
         }),
       });
+      dc.onmessage({ data: JSON.stringify({ type: "response.done" }) });
       dc.onmessage({
         data: JSON.stringify({
-          type: "conversation.item.input_audio_transcription.completed",
-          item_id: "en_1",
-          transcript: "Sounds good, I am on my way.",
+          type: "response.function_call_arguments.done",
+          name: "ignore_non_hebrew",
+          arguments: JSON.stringify({ language: "english" }),
         }),
       });
+      dc.onmessage({ data: JSON.stringify({ type: "response.done" }) });
     });
 
     await expect(page.getByText("2 EN/RU phrases ignored")).toBeVisible();
     await expect(page.getByText(/Привет|Sounds good/)).toHaveCount(0);
 
-    // Confirm zero response.create events were sent for EN/RU
-    const createsBeforeHebrew = await page.evaluate(() =>
-      (window as unknown as { __SENT_EVENTS__: Array<{ type: string }> }).__SENT_EVENTS__.filter(
-        (e) => e.type === "response.create",
-      ).length,
-    );
-    expect(createsBeforeHebrew).toBe(0);
-
-    // Simulate Hebrew utterance -> triggers immediate translation
+    // Simulate instant Hebrew translation streaming directly
     await page.evaluate(() => {
       const dc = (window as unknown as { __MOCK_DC__: { onmessage: (ev: { data: string }) => void } }).__MOCK_DC__;
+      dc.onmessage({ data: JSON.stringify({ type: "output_audio_buffer.started" }) });
       dc.onmessage({
         data: JSON.stringify({
-          type: "conversation.item.input_audio_transcription.completed",
-          item_id: "he_1",
-          transcript: "נפגשים בשש ליד הכניסה?",
+          type: "response.output_audio_transcript.delta",
+          response_id: "resp_e2e_1",
+          delta: "Are we meeting at six near the entrance?",
         }),
       });
+      dc.onmessage({
+        data: JSON.stringify({
+          type: "response.output_audio_transcript.done",
+          response_id: "resp_e2e_1",
+          transcript: "Are we meeting at six near the entrance?",
+        }),
+      });
+      dc.onmessage({ data: JSON.stringify({ type: "response.done" }) });
+      dc.onmessage({ data: JSON.stringify({ type: "output_audio_buffer.stopped" }) });
     });
 
     await expect(page.getByText("Are we meeting at six near the entrance?")).toBeVisible();

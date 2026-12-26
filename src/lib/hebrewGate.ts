@@ -6,6 +6,9 @@ const HEBREW_BLOCK_GLOBAL_RE = /[\u0590-\u05FF]+/g;
 const CYRILLIC_LETTER_RE = /[\u0400-\u04FF]/;
 const LATIN_LETTER_RE = /[A-Za-z]/;
 
+const META_REFUSAL_RE =
+  /^(?:i'?m sorry|sorry|i only translate|i can only translate|please speak hebrew|извините.*иврит|я перевожу только)/i;
+
 export type DetectedScript =
   | "hebrew"
   | "mixed-hebrew"
@@ -20,18 +23,10 @@ export interface InputClassification {
   hebrewCharCount: number;
 }
 
-/**
- * Returns true if the transcript contains at least one Hebrew alphabet letter (Alef-Tav).
- */
 export function containsHebrew(text: string): boolean {
   return HEBREW_LETTER_RE.test(text);
 }
 
-/**
- * Classifies a transcribed audio turn to deterministically gate OpenAI Realtime responses.
- * Pure English (Latin) and pure Russian (Cyrillic) turns return shouldTranslate=false so the
- * client never invokes response.create and the Bluetooth headset stays 100% silent.
- */
 export function classifyInputTranscript(rawText: string): InputClassification {
   const text = String(rawText || "").trim();
   if (!text) {
@@ -64,6 +59,14 @@ export function classifyInputTranscript(rawText: string): InputClassification {
 }
 
 /**
+ * Belt-and-suspenders guard detecting accidental model refusal/apology chatter
+ * so the client can immediately cancel audio playback and suppress captions.
+ */
+export function isMetaRefusalText(text: string): boolean {
+  return META_REFUSAL_RE.test(String(text || "").trim());
+}
+
+/**
  * Ensures the live caption display shows translation text only — zero Hebrew script clutter.
  */
 export function sanitizeTranslationCaption(text: string): string {
@@ -75,10 +78,6 @@ export function sanitizeTranslationCaption(text: string): string {
     .trim();
 }
 
-/**
- * Builds a concise, low-latency per-turn instruction for response.create so translated speech
- * arrives quickly in sync in the user's Bluetooth ear-piece.
- */
 export function buildTurnTranslationPrompt(
   targetLanguage: TargetLanguage,
   isMixedUtterance: boolean,

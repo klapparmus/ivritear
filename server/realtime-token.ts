@@ -42,11 +42,26 @@ const ALLOWED_VOICES = new Set([
 ]);
 
 /**
- * Prevents gpt-4o-mini-transcribe from romanizing short Hebrew words (e.g. "שלום" -> "Shalom"),
- * while preserving Cyrillic for Russian and Latin for English so our Hebrew-script gate is exact.
+ * Silent tool invoked immediately by OpenAI Realtime whenever ambient speech is Russian,
+ * English, non-Hebrew, or room noise — producing 0ms of audio in the Bluetooth headset
+ * while eliminating the 1–2s input transcription wait on Hebrew speech.
  */
-export const NATIVE_SCRIPT_TRANSCRIPTION_PROMPT =
-  "Transcribe verbatim in each spoken language's native script only: Hebrew in Hebrew letters (עברית, שלום, תודה, רגע, מה נשמע), Russian in Cyrillic (привет, хорошо), English in Latin. Never transliterate or romanize Hebrew into Latin letters.";
+export const IGNORE_NON_HEBREW_TOOL = {
+  type: "function",
+  name: "ignore_non_hebrew",
+  description:
+    "Always call this silently whenever input audio is Russian, English, any non-Hebrew language, or background noise so the headset stays 100% quiet.",
+  parameters: {
+    type: "object",
+    properties: {
+      language: {
+        type: "string",
+        enum: ["russian", "english", "noise", "other"],
+      },
+    },
+    required: ["language"],
+  },
+} as const;
 
 const BASE_HEADERS: Record<string, string> = {
   "Content-Type": "application/json",
@@ -86,19 +101,18 @@ function sanitizeErrorDetail(text: unknown): string {
 export function buildInterpreterInstructions(targetLanguage: TargetLanguage): string {
   const languageName = targetLanguage === "ru" ? "Russian" : "English";
   return [
-    `You are a live simultaneous ear-piece interpreter translating ONLY spoken Hebrew into natural spoken ${languageName}.`,
-    "Strict rules:",
-    `1. Translate ONLY Hebrew words and phrases into concise, idiomatic ${languageName} at a brisk conversational pace so the listener can respond right away.`,
-    "2. Completely ignore any English or Russian words, phrases, or sentences. If an utterance contains mixed languages, translate ONLY the Hebrew portion.",
-    "3. Never answer questions, never greet, never add commentary, explanations, apologies, or filler words. Output ONLY the direct translation.",
-    "4. Never output Hebrew characters or transliteration.",
-  ].join(" ");
+    `You are an instant simultaneous ear-piece interpreter translating ONLY spoken HEBREW into ultra-concise spoken ${languageName}.`,
+    "STRICT RULES (NEVER BREAK):",
+    "1. Whenever the speaker speaks Russian, English, any non-Hebrew language, silence, or background noise — EVEN MANY TIMES IN A ROW — ALWAYS call the tool `ignore_non_hebrew` silently. Produce ZERO spoken audio and ZERO text.",
+    "2. NEVER apologize, NEVER say 'I only translate Hebrew', NEVER explain your role, NEVER greet, and NEVER answer questions.",
+    `3. ONLY when Hebrew words are spoken: immediately speak the brief, natural ${languageName} translation of ONLY the Hebrew words (skip any English or Russian words in mixed speech). Keep translations short and crisp so the listener stays in sync. Never output Hebrew characters.`,
+  ].join("\n");
 }
 
 export function clampVoiceSpeed(speed: unknown): number {
   const num = Number(speed);
-  if (!Number.isFinite(num)) return 1.15;
-  return Math.min(1.35, Math.max(0.95, Math.round(num * 100) / 100));
+  if (!Number.isFinite(num)) return 1.25;
+  return Math.min(1.4, Math.max(0.95, Math.round(num * 100) / 100));
 }
 
 export function resolveVoice(requested: unknown, envVoice?: string): string {
@@ -149,7 +163,6 @@ function checkRateLimit(request: Request, now = Date.now()): boolean {
 
 export function buildRealtimeSessionConfig(options: {
   model: string;
-  transcribeModel: string;
   targetLanguage: TargetLanguage;
   voice: string;
   speed: number;
@@ -159,22 +172,21 @@ export function buildRealtimeSessionConfig(options: {
     type: "realtime",
     model: options.model,
     instructions: buildInterpreterInstructions(options.targetLanguage),
+    tools: [IGNORE_NON_HEBREW_TOOL],
+    tool_choice: "auto",
+    max_output_tokens: 120,
     audio: {
       input: {
         noise_reduction: {
           type: options.nearField ? "near_field" : "far_field",
         },
-        transcription: {
-          model: options.transcribeModel,
-          prompt: NATIVE_SCRIPT_TRANSCRIPTION_PROMPT,
-        },
         turn_detection: {
           type: "server_vad",
-          create_response: false,
+          create_response: true,
           interrupt_response: false,
-          threshold: 0.45,
-          prefix_padding_ms: 250,
-          silence_duration_ms: 420,
+          threshold: 0.48,
+          prefix_padding_ms: 150,
+          silence_duration_ms: 200,
         },
       },
       output: {
@@ -187,7 +199,6 @@ export function buildRealtimeSessionConfig(options: {
 
 export function buildClientSecretPayload(options: {
   model: string;
-  transcribeModel: string;
   targetLanguage: TargetLanguage;
   voice: string;
   speed: number;
@@ -290,7 +301,6 @@ function validatePostGuards(request: Request, env: WorkerEnv) {
  * Unified server-side WebRTC SDP handshake (POST /api/realtime-session).
  * Browser posts its SDP offer to this same-origin Worker endpoint; Worker performs the
  * multipart/form-data POST to OpenAI /v1/realtime/calls and returns the SDP answer directly.
- * Eliminates browser cross-origin CORS fetches to api.openai.com on mobile networks and halves startup latency.
  */
 export async function realtimeSessionRoute(
   request: Request,
@@ -322,9 +332,6 @@ export async function realtimeSessionRoute(
   const speed = clampVoiceSpeed(body.speed);
   const voice = resolveVoice(body.voice, env.OPENAI_REALTIME_VOICE);
   const nearField = body.nearField === true;
-  const transcribeModel =
-    (typeof env.OPENAI_TRANSCRIBE_MODEL === "string" && env.OPENAI_TRANSCRIBE_MODEL.trim()) ||
-    "gpt-4o-mini-transcribe";
 
   const preferredModel =
     (typeof env.OPENAI_REALTIME_MODEL === "string" && env.OPENAI_REALTIME_MODEL.trim()) ||
@@ -339,7 +346,6 @@ export async function realtimeSessionRoute(
     usedModel = modelCandidates[i];
     const sessionConfig = buildRealtimeSessionConfig({
       model: usedModel,
-      transcribeModel,
       targetLanguage,
       voice,
       speed,
@@ -459,9 +465,6 @@ export async function realtimeTokenRoute(
   const speed = clampVoiceSpeed(body.speed);
   const voice = resolveVoice(body.voice, env.OPENAI_REALTIME_VOICE);
   const nearField = body.nearField === true;
-  const transcribeModel =
-    (typeof env.OPENAI_TRANSCRIBE_MODEL === "string" && env.OPENAI_TRANSCRIBE_MODEL.trim()) ||
-    "gpt-4o-mini-transcribe";
 
   const preferredModel =
     (typeof env.OPENAI_REALTIME_MODEL === "string" && env.OPENAI_REALTIME_MODEL.trim()) ||
@@ -476,7 +479,6 @@ export async function realtimeTokenRoute(
     usedModel = modelCandidates[i];
     const payload = buildClientSecretPayload({
       model: usedModel,
-      transcribeModel,
       targetLanguage,
       voice,
       speed,

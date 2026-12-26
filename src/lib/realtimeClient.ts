@@ -1,9 +1,9 @@
-import type { TargetLanguage } from "../../server/realtime-token";
 import {
-  buildTurnTranslationPrompt,
-  classifyInputTranscript,
-  sanitizeTranslationCaption,
-} from "./hebrewGate";
+  buildInterpreterInstructions,
+  IGNORE_NON_HEBREW_TOOL,
+  type TargetLanguage,
+} from "../../server/realtime-token";
+import { isMetaRefusalText, sanitizeTranslationCaption } from "./hebrewGate";
 import {
   acquireMicrophoneStream,
   isBluetoothMicLabel,
@@ -58,20 +58,23 @@ export interface RealtimeClientConfig {
   rolloverMs?: number;
 }
 
-interface PendingHebrewTurn {
-  itemId: string;
-  isMixed: boolean;
-}
-
 const DEFAULT_ROLLOVER_MS = 50 * 60 * 1000;
 
+const IGNORED_BENIGN_ERROR_CODES = new Set([
+  "item_delete_not_found",
+  "item_truncate_invalid_item_id",
+  "conversation_already_has_active_response",
+  "response_cancel_not_active",
+]);
+
 export function buildSessionUpdateEvent(targetLanguage: TargetLanguage, speed: number) {
-  const languageName = targetLanguage === "ru" ? "Russian" : "English";
   return {
     type: "session.update",
     session: {
       type: "realtime",
-      instructions: `You are a live simultaneous ear-piece interpreter translating ONLY spoken Hebrew into natural spoken ${languageName}. Translate ONLY Hebrew words briskly and concisely. Ignore English and Russian completely. Never add commentary or Hebrew characters.`,
+      instructions: buildInterpreterInstructions(targetLanguage),
+      tools: [IGNORE_NON_HEBREW_TOOL],
+      tool_choice: "auto",
       audio: {
         output: {
           speed,
@@ -121,10 +124,10 @@ export class IvritEarRealtimeClient {
   private rolloverTimer: number | null = null;
 
   private isStopping = false;
-  private responseActive = false;
-  private activeItemId: string | null = null;
-  private pendingTurns: PendingHebrewTurn[] = [];
+  private pendingDeleteIds: string[] = [];
+  private activeAudioItemId: string | null = null;
   private activeResponseBuffers = new Map<string, string>();
+  private suppressedResponses = new Set<string>();
   private reconnectAttempts = 0;
 
   constructor(config: RealtimeClientConfig, callbacks: RealtimeClientCallbacks) {
@@ -176,7 +179,9 @@ export class IvritEarRealtimeClient {
   }
 
   /**
-   * Exposed for deterministic unit & E2E testing of incoming OpenAI Realtime DataChannel events.
+   * Handles incoming OpenAI Realtime DataChannel events in instant create_response=true mode.
+   * Non-Hebrew turns call silent tool `ignore_non_hebrew` (zero audio); Hebrew turns stream
+   * directly into the Bluetooth headset with ~350-550ms latency.
    */
   public handleServerEvent(raw: unknown): void {
     if (!raw || typeof raw !== "object") return;
@@ -194,53 +199,70 @@ export class IvritEarRealtimeClient {
         break;
       }
 
-      case "conversation.item.input_audio_transcription.completed": {
-        const itemId = typeof evt.item_id === "string" ? evt.item_id : "";
-        const transcript = typeof evt.transcript === "string" ? evt.transcript : "";
-        const classification = classifyInputTranscript(transcript);
-
-        if (!classification.shouldTranslate) {
-          if (itemId) {
-            this.sendEvent({ type: "conversation.item.delete", item_id: itemId });
+      case "conversation.item.added": {
+        const item = evt.item as { id?: string; role?: string; type?: string } | undefined;
+        if (item?.id) {
+          if (item.role === "assistant" && item.type === "message") {
+            // Keep currently playing assistant audio item until playback stops so WebRTC never hits truncate errors
+            if (this.activeAudioItemId && this.activeAudioItemId !== item.id) {
+              this.pendingDeleteIds.push(this.activeAudioItemId);
+            }
+            this.activeAudioItemId = item.id;
+          } else {
+            this.pendingDeleteIds.push(item.id);
           }
-          if (
-            classification.detectedScript === "russian" ||
-            classification.detectedScript === "english" ||
-            classification.detectedScript === "other"
-          ) {
-            this.callbacks.onIgnoredSpeech(classification.detectedScript);
-          }
-          return;
-        }
-
-        this.pendingTurns.push({
-          itemId,
-          isMixed: classification.detectedScript === "mixed-hebrew",
-        });
-        this.flushNextHebrewTurn();
-        break;
-      }
-
-      case "conversation.item.input_audio_transcription.failed": {
-        const itemId = typeof evt.item_id === "string" ? evt.item_id : "";
-        if (itemId) {
-          this.sendEvent({ type: "conversation.item.delete", item_id: itemId });
         }
         break;
       }
 
-      case "response.created": {
-        this.responseActive = true;
+      case "output_audio_buffer.started": {
         this.callbacks.onSpeakingChange(true);
+        break;
+      }
+
+      case "output_audio_buffer.stopped": {
+        this.callbacks.onSpeakingChange(false);
+        if (this.activeAudioItemId) {
+          this.sendEvent({ type: "conversation.item.delete", item_id: this.activeAudioItemId });
+          this.activeAudioItemId = null;
+        }
+        this.flushPendingDeletes();
+        break;
+      }
+
+      case "response.function_call_arguments.done": {
+        const name = typeof evt.name === "string" ? evt.name : "";
+        if (name === "ignore_non_hebrew") {
+          let lang: "russian" | "english" | "other" = "other";
+          try {
+            const parsed = JSON.parse(String(evt.arguments || "{}")) as { language?: string };
+            if (parsed.language === "russian") lang = "russian";
+            else if (parsed.language === "english") lang = "english";
+          } catch {
+            // Keep "other"
+          }
+          this.callbacks.onIgnoredSpeech(lang);
+        }
         break;
       }
 
       case "response.output_audio_transcript.delta": {
         const responseId = typeof evt.response_id === "string" ? evt.response_id : "current";
+        if (this.suppressedResponses.has(responseId)) return;
+
         const delta = typeof evt.delta === "string" ? evt.delta : "";
         const prev = this.activeResponseBuffers.get(responseId) || "";
         const next = prev + delta;
         this.activeResponseBuffers.set(responseId, next);
+
+        if (isMetaRefusalText(next)) {
+          this.suppressedResponses.add(responseId);
+          this.sendEvent({ type: "response.cancel" });
+          this.sendEvent({ type: "output_audio_buffer.clear" });
+          this.callbacks.onIgnoredSpeech("other");
+          return;
+        }
+
         const clean = sanitizeTranslationCaption(next);
         if (clean) {
           this.callbacks.onCaptionUpdate({
@@ -259,8 +281,14 @@ export class IvritEarRealtimeClient {
           typeof evt.transcript === "string"
             ? evt.transcript
             : this.activeResponseBuffers.get(responseId) || "";
-        const clean = sanitizeTranslationCaption(transcript);
         this.activeResponseBuffers.delete(responseId);
+
+        if (this.suppressedResponses.has(responseId) || isMetaRefusalText(transcript)) {
+          this.suppressedResponses.delete(responseId);
+          return;
+        }
+
+        const clean = sanitizeTranslationCaption(transcript);
         if (clean) {
           this.callbacks.onCaptionUpdate({
             id: responseId,
@@ -273,29 +301,18 @@ export class IvritEarRealtimeClient {
       }
 
       case "response.done": {
-        const completedItemId = this.activeItemId;
-        this.activeItemId = null;
-        this.responseActive = false;
-        this.callbacks.onSpeakingChange(false);
-        if (completedItemId) {
-          this.sendEvent({ type: "conversation.item.delete", item_id: completedItemId });
-        }
-        this.flushNextHebrewTurn();
+        // Immediately delete completed user audio & silent function_call items so context stays empty and ultra-fast
+        this.flushPendingDeletes();
         break;
       }
 
       case "error": {
         const errObj = evt.error as { message?: string; code?: string } | undefined;
         const code = errObj?.code || "";
-        const message = errObj?.message || "Live translation encountered a temporary issue.";
-        if (
-          code === "item_delete_not_found" ||
-          code === "conversation_already_has_active_response"
-        ) {
+        if (IGNORED_BENIGN_ERROR_CODES.has(code)) {
           return;
         }
-        this.activeItemId = null;
-        this.responseActive = false;
+        const message = errObj?.message || "Live translation encountered a temporary issue.";
         this.callbacks.onSpeakingChange(false);
         this.callbacks.onStatusChange("error", message);
         break;
@@ -306,27 +323,13 @@ export class IvritEarRealtimeClient {
     }
   }
 
-  private flushNextHebrewTurn(): void {
-    if (this.responseActive) return;
-    const next = this.pendingTurns.shift();
-    if (!next) return;
-
-    this.responseActive = true;
-    this.activeItemId = next.itemId || null;
-
-    const responseConfig: Record<string, unknown> = {
-      conversation: "none",
-      output_modalities: ["audio"],
-      instructions: buildTurnTranslationPrompt(this.targetLanguage, next.isMixed),
-    };
-    if (next.itemId) {
-      responseConfig.input = [{ type: "item_reference", id: next.itemId }];
+  private flushPendingDeletes(): void {
+    while (this.pendingDeleteIds.length > 0) {
+      const id = this.pendingDeleteIds.shift();
+      if (id) {
+        this.sendEvent({ type: "conversation.item.delete", item_id: id });
+      }
     }
-
-    this.sendEvent({
-      type: "response.create",
-      response: responseConfig,
-    });
   }
 
   private sendEvent(payload: Record<string, unknown>): void {
@@ -364,7 +367,6 @@ export class IvritEarRealtimeClient {
           } catch {
             // Keep default
           }
-          // Do not retry 4xx validation/origin errors
           if (res.status >= 400 && res.status < 500) {
             throw new Error(errMessage);
           }
@@ -408,7 +410,6 @@ export class IvritEarRealtimeClient {
           const currentTrack = initialStream.getAudioTracks()[0];
           const currentLabel = currentTrack?.label?.trim() || "";
 
-          // Only switch mics on Android if Chrome grabbed a Bluetooth headset mic and a phone mic is available
           if (isBluetoothMicLabel(currentLabel)) {
             try {
               const inputs = await listAudioInputs();
@@ -557,10 +558,10 @@ export class IvritEarRealtimeClient {
       window.clearTimeout(this.rolloverTimer);
       this.rolloverTimer = null;
     }
-    this.responseActive = false;
-    this.activeItemId = null;
-    this.pendingTurns = [];
+    this.pendingDeleteIds = [];
+    this.activeAudioItemId = null;
     this.activeResponseBuffers.clear();
+    this.suppressedResponses.clear();
 
     if (this.dc) {
       this.dc.onopen = null;

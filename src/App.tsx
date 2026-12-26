@@ -43,7 +43,7 @@ export default function App({ clientFactory }: AppProps) {
   const [status, setStatus] = useState<SessionStatus>("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [targetLanguage, setTargetLanguage] = useState<TargetLanguage>("en");
-  const [speed, setSpeed] = useState<number>(1.15);
+  const [speed, setSpeed] = useState<number>(1.25);
   const [keepAwake, setKeepAwake] = useState<boolean>(true);
   const [voiceMuted, setVoiceMuted] = useState<boolean>(false);
   const [captions, setCaptions] = useState<CaptionEntry[]>([]);
@@ -294,8 +294,8 @@ export default function App({ clientFactory }: AppProps) {
                 <div className="speed-pills" role="group" aria-label="Voice playback pace">
                   {[
                     { value: 1.0, label: "1.0x" },
-                    { value: 1.15, label: "In Sync" },
-                    { value: 1.25, label: "Fast" },
+                    { value: 1.25, label: "Instant" },
+                    { value: 1.35, label: "Turbo" },
                   ].map((opt) => (
                     <button
                       key={opt.value}

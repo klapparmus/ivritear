@@ -4,13 +4,13 @@ import {
   buildClientSecretPayload,
   buildInterpreterInstructions,
   clampVoiceSpeed,
-  NATIVE_SCRIPT_TRANSCRIPTION_PROMPT,
+  IGNORE_NON_HEBREW_TOOL,
   realtimeSessionRoute,
   realtimeTokenRoute,
   resetRateLimitsForTests,
 } from "../server/realtime-token";
 
-describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
+describe("Worker & OpenAI Realtime Instant Session/Token API (WS-1)", () => {
   beforeEach(() => {
     resetRateLimitsForTests();
   });
@@ -32,7 +32,7 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
     expect(JSON.stringify(body)).not.toContain("sk-secret-value");
   });
 
-  it("exchanges WebRTC SDP server-side via /api/realtime-session with native-script transcription prompt", async () => {
+  it("exchanges WebRTC SDP server-side via /api/realtime-session with instant 200ms VAD & silent ignore_non_hebrew tool", async () => {
     const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       expect(String(input)).toBe("https://api.openai.com/v1/realtime/calls");
       const headers = init?.headers as Record<string, string>;
@@ -43,11 +43,10 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
       const session = JSON.parse(String(form.get("session")));
       expect(session.type).toBe("realtime");
       expect(session.model).toBe("gpt-realtime-2.1-mini");
-      expect(session.audio.input.transcription.model).toBe("gpt-4o-mini-transcribe");
-      expect(session.audio.input.transcription.prompt).toBe(NATIVE_SCRIPT_TRANSCRIPTION_PROMPT);
-      expect(session.audio.input.turn_detection.create_response).toBe(false);
-      expect(session.audio.input.turn_detection.silence_duration_ms).toBe(420);
-      expect(session.audio.output.speed).toBe(1.15);
+      expect(session.tools).toEqual([IGNORE_NON_HEBREW_TOOL]);
+      expect(session.audio.input.turn_detection.create_response).toBe(true);
+      expect(session.audio.input.turn_detection.silence_duration_ms).toBe(200);
+      expect(session.audio.output.speed).toBe(1.25);
 
       return new Response("v=0\r\nfake-answer", { status: 201 });
     });
@@ -61,7 +60,7 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
       body: JSON.stringify({
         sdp: "v=0\r\nfake-offer",
         targetLanguage: "en",
-        speed: 1.15,
+        speed: 1.25,
       }),
     });
 
@@ -87,7 +86,7 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
     expect(res.status).toBe(400);
   });
 
-  it("mints a GA OpenAI client_secret with deterministic server_vad create_response=false", async () => {
+  it("mints a GA OpenAI client_secret with instant create_response=true and silent ignore tool", async () => {
     const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       expect(String(input)).toBe("https://api.openai.com/v1/realtime/client_secrets");
       const headers = init?.headers as Record<string, string>;
@@ -97,9 +96,9 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
       const sent = JSON.parse(String(init?.body));
       expect(sent.session.type).toBe("realtime");
       expect(sent.session.model).toBe("gpt-realtime-2.1-mini");
-      expect(sent.session.audio.input.turn_detection.create_response).toBe(false);
-      expect(sent.session.audio.input.turn_detection.silence_duration_ms).toBe(420);
-      expect(sent.session.audio.input.transcription.prompt).toContain("עברית");
+      expect(sent.session.tools).toEqual([IGNORE_NON_HEBREW_TOOL]);
+      expect(sent.session.audio.input.turn_detection.create_response).toBe(true);
+      expect(sent.session.audio.input.turn_detection.silence_duration_ms).toBe(200);
       expect(sent.session.audio.input.noise_reduction.type).toBe("far_field");
       expect(sent.session.audio.output.speed).toBe(1.2);
       expect(sent.session.instructions).toContain("Russian");
@@ -212,15 +211,14 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
 
   it("clamps voice speed safely and builds Hebrew-only instructions", () => {
     expect(clampVoiceSpeed(0.2)).toBe(0.95);
-    expect(clampVoiceSpeed(2.5)).toBe(1.35);
-    expect(clampVoiceSpeed(undefined)).toBe(1.15);
-    expect(buildInterpreterInstructions("en")).toContain("ONLY spoken Hebrew");
+    expect(clampVoiceSpeed(2.5)).toBe(1.4);
+    expect(clampVoiceSpeed(undefined)).toBe(1.25);
+    expect(buildInterpreterInstructions("en")).toContain("ONLY spoken HEBREW");
     const payload = buildClientSecretPayload({
       model: "gpt-realtime-2.1-mini",
-      transcribeModel: "gpt-4o-mini-transcribe",
       targetLanguage: "en",
       voice: "marin",
-      speed: 1.15,
+      speed: 1.25,
       nearField: true,
     });
     expect(payload.session.audio.input.noise_reduction.type).toBe("near_field");
