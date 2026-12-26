@@ -1,4 +1,4 @@
-const CACHE_NAME = "ivritear-shell-v1";
+const CACHE_NAME = "ivritear-shell-v2";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",

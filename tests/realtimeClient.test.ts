@@ -61,28 +61,27 @@ function makeFakeStream(): MediaStream {
 }
 
 describe("IvritEarRealtimeClient WebRTC & Hebrew Gate Integration (WS-2)", () => {
-  it("ignores English and Russian turns with zero response.create calls, translates Hebrew, and streams translation-only captions", async () => {
+  it("uses single same-origin /api/realtime-session SDP exchange, ignores EN/RU, and translates Hebrew with conversation=none + item_reference", async () => {
     const fakePc = new FakePeerConnection();
     const audioEl = document.createElement("audio");
     const captions: CaptionEntry[] = [];
     const ignored: string[] = [];
     const statuses: string[] = [];
 
-    const mockFetch = vi.fn(async (url: RequestInfo | URL) => {
-      if (String(url).includes("/api/realtime-token")) {
-        return new Response(
-          JSON.stringify({
-            clientSecret: "ek_mock_123",
-            expiresAt: 1800000000,
-            model: "gpt-realtime-2.1-mini",
-            targetLanguage: "en",
-            voice: "marin",
-            speed: 1.15,
-          }),
-          { status: 200 },
-        );
-      }
-      return new Response("v=0\r\nfake-answer", { status: 200 });
+    const mockFetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(url)).toBe("/api/realtime-session");
+      const body = JSON.parse(String(init?.body));
+      expect(body.sdp).toBe("v=0\r\nfake-offer");
+      return new Response(
+        JSON.stringify({
+          answerSdp: "v=0\r\nfake-answer",
+          model: "gpt-realtime-2.1-mini",
+          targetLanguage: "en",
+          voice: "marin",
+          speed: 1.15,
+        }),
+        { status: 200 },
+      );
     });
 
     const client = new IvritEarRealtimeClient(
@@ -107,6 +106,7 @@ describe("IvritEarRealtimeClient WebRTC & Hebrew Gate Integration (WS-2)", () =>
     await client.start();
     await new Promise((r) => setTimeout(r, 10));
     expect(statuses).toContain("listening");
+    expect(mockFetch).toHaveBeenCalledTimes(1);
 
     // 1. Russian turn -> MUST be deleted, NEVER call response.create
     client.handleServerEvent({
@@ -129,7 +129,7 @@ describe("IvritEarRealtimeClient WebRTC & Hebrew Gate Integration (WS-2)", () =>
       { type: "conversation.item.delete", item_id: "item_en_1" },
     ]);
 
-    // 3. Hebrew turn -> triggers response.create immediately
+    // 3. Hebrew turn -> triggers out-of-band response.create referencing item_he_1
     client.handleServerEvent({
       type: "conversation.item.input_audio_transcription.completed",
       item_id: "item_he_1",
@@ -138,6 +138,10 @@ describe("IvritEarRealtimeClient WebRTC & Hebrew Gate Integration (WS-2)", () =>
 
     const responseCreates = fakePc.dc.sent.filter((e) => e.type === "response.create");
     expect(responseCreates).toHaveLength(1);
+    expect((responseCreates[0].response as Record<string, unknown>).conversation).toBe("none");
+    expect((responseCreates[0].response as Record<string, unknown>).input).toEqual([
+      { type: "item_reference", id: "item_he_1" },
+    ]);
 
     // 4. Back-to-back Hebrew turn while first is speaking -> queued until response.done
     client.handleServerEvent({
@@ -147,7 +151,6 @@ describe("IvritEarRealtimeClient WebRTC & Hebrew Gate Integration (WS-2)", () =>
     });
     expect(fakePc.dc.sent.filter((e) => e.type === "response.create")).toHaveLength(1);
 
-    // Stream translated caption delta & done (ensuring zero Hebrew text shown)
     client.handleServerEvent({
       type: "response.output_audio_transcript.delta",
       response_id: "resp_1",
@@ -160,7 +163,11 @@ describe("IvritEarRealtimeClient WebRTC & Hebrew Gate Integration (WS-2)", () =>
     });
     client.handleServerEvent({ type: "response.done" });
 
-    // Queued second Hebrew turn fires automatically right after first completes
+    // First item deleted after completion + second Hebrew turn fired automatically
+    expect(fakePc.dc.sent).toContainEqual({
+      type: "conversation.item.delete",
+      item_id: "item_he_1",
+    });
     expect(fakePc.dc.sent.filter((e) => e.type === "response.create")).toHaveLength(2);
     expect(captions[captions.length - 1]?.text).toBe("Where are we meeting at six?");
     expect(captions[captions.length - 1]?.isFinal).toBe(true);

@@ -27,9 +27,8 @@ export interface CaptionEntry {
   timestamp: number;
 }
 
-export interface RealtimeTokenResponse {
-  clientSecret: string;
-  expiresAt: number | null;
+export interface RealtimeSessionResponse {
+  answerSdp: string;
   model: string;
   targetLanguage: TargetLanguage;
   voice: string;
@@ -55,8 +54,7 @@ export interface RealtimeClientConfig {
   fetchImpl?: typeof fetch;
   createPeerConnection?: () => RTCPeerConnection;
   acquireMic?: (deviceId?: string | null) => Promise<MediaStream>;
-  tokenEndpoint?: string;
-  callsEndpoint?: string;
+  sessionEndpoint?: string;
   rolloverMs?: number;
 }
 
@@ -65,7 +63,6 @@ interface PendingHebrewTurn {
   isMixed: boolean;
 }
 
-const MAX_RETAINED_HEBREW_ITEMS = 2;
 const DEFAULT_ROLLOVER_MS = 50 * 60 * 1000;
 
 export function buildSessionUpdateEvent(targetLanguage: TargetLanguage, speed: number) {
@@ -108,8 +105,7 @@ export class IvritEarRealtimeClient {
   private readonly fetchImpl: typeof fetch;
   private readonly createPeerConnection: () => RTCPeerConnection;
   private readonly acquireMic: (deviceId?: string | null) => Promise<MediaStream>;
-  private readonly tokenEndpoint: string;
-  private readonly callsEndpoint: string;
+  private readonly sessionEndpoint: string;
   private readonly audioElement: HTMLAudioElement;
   private readonly rolloverMs: number;
 
@@ -126,8 +122,8 @@ export class IvritEarRealtimeClient {
 
   private isStopping = false;
   private responseActive = false;
+  private activeItemId: string | null = null;
   private pendingTurns: PendingHebrewTurn[] = [];
-  private retainedHebrewItemIds: string[] = [];
   private activeResponseBuffers = new Map<string, string>();
   private reconnectAttempts = 0;
 
@@ -141,8 +137,7 @@ export class IvritEarRealtimeClient {
     this.fetchImpl = config.fetchImpl ?? ((...args) => fetch(...args));
     this.createPeerConnection = config.createPeerConnection ?? (() => new RTCPeerConnection());
     this.acquireMic = config.acquireMic ?? acquireMicrophoneStream;
-    this.tokenEndpoint = config.tokenEndpoint ?? "/api/realtime-token";
-    this.callsEndpoint = config.callsEndpoint ?? "https://api.openai.com/v1/realtime/calls";
+    this.sessionEndpoint = config.sessionEndpoint ?? "/api/realtime-session";
     this.rolloverMs = config.rolloverMs ?? DEFAULT_ROLLOVER_MS;
   }
 
@@ -218,15 +213,19 @@ export class IvritEarRealtimeClient {
           return;
         }
 
-        if (itemId) {
-          this.retainedHebrewItemIds.push(itemId);
-        }
-
         this.pendingTurns.push({
           itemId,
           isMixed: classification.detectedScript === "mixed-hebrew",
         });
         this.flushNextHebrewTurn();
+        break;
+      }
+
+      case "conversation.item.input_audio_transcription.failed": {
+        const itemId = typeof evt.item_id === "string" ? evt.item_id : "";
+        if (itemId) {
+          this.sendEvent({ type: "conversation.item.delete", item_id: itemId });
+        }
         break;
       }
 
@@ -237,8 +236,7 @@ export class IvritEarRealtimeClient {
       }
 
       case "response.output_audio_transcript.delta": {
-        const responseId =
-          typeof evt.response_id === "string" ? evt.response_id : "current";
+        const responseId = typeof evt.response_id === "string" ? evt.response_id : "current";
         const delta = typeof evt.delta === "string" ? evt.delta : "";
         const prev = this.activeResponseBuffers.get(responseId) || "";
         const next = prev + delta;
@@ -256,8 +254,7 @@ export class IvritEarRealtimeClient {
       }
 
       case "response.output_audio_transcript.done": {
-        const responseId =
-          typeof evt.response_id === "string" ? evt.response_id : "current";
+        const responseId = typeof evt.response_id === "string" ? evt.response_id : "current";
         const transcript =
           typeof evt.transcript === "string"
             ? evt.transcript
@@ -276,9 +273,13 @@ export class IvritEarRealtimeClient {
       }
 
       case "response.done": {
+        const completedItemId = this.activeItemId;
+        this.activeItemId = null;
         this.responseActive = false;
         this.callbacks.onSpeakingChange(false);
-        this.pruneRetainedContext();
+        if (completedItemId) {
+          this.sendEvent({ type: "conversation.item.delete", item_id: completedItemId });
+        }
         this.flushNextHebrewTurn();
         break;
       }
@@ -287,13 +288,13 @@ export class IvritEarRealtimeClient {
         const errObj = evt.error as { message?: string; code?: string } | undefined;
         const code = errObj?.code || "";
         const message = errObj?.message || "Live translation encountered a temporary issue.";
-        // Ignore benign item deletion races or duplicate response timing edge cases
         if (
           code === "item_delete_not_found" ||
           code === "conversation_already_has_active_response"
         ) {
           return;
         }
+        this.activeItemId = null;
         this.responseActive = false;
         this.callbacks.onSpeakingChange(false);
         this.callbacks.onStatusChange("error", message);
@@ -311,22 +312,21 @@ export class IvritEarRealtimeClient {
     if (!next) return;
 
     this.responseActive = true;
+    this.activeItemId = next.itemId || null;
+
+    const responseConfig: Record<string, unknown> = {
+      conversation: "none",
+      output_modalities: ["audio"],
+      instructions: buildTurnTranslationPrompt(this.targetLanguage, next.isMixed),
+    };
+    if (next.itemId) {
+      responseConfig.input = [{ type: "item_reference", id: next.itemId }];
+    }
+
     this.sendEvent({
       type: "response.create",
-      response: {
-        output_modalities: ["audio"],
-        instructions: buildTurnTranslationPrompt(this.targetLanguage, next.isMixed),
-      },
+      response: responseConfig,
     });
-  }
-
-  private pruneRetainedContext(): void {
-    while (this.retainedHebrewItemIds.length > MAX_RETAINED_HEBREW_ITEMS) {
-      const oldestId = this.retainedHebrewItemIds.shift();
-      if (oldestId) {
-        this.sendEvent({ type: "conversation.item.delete", item_id: oldestId });
-      }
-    }
   }
 
   private sendEvent(payload: Record<string, unknown>): void {
@@ -336,6 +336,61 @@ export class IvritEarRealtimeClient {
     } catch {
       // Ignore send errors while tearing down
     }
+  }
+
+  private async exchangeSdpWithRetry(
+    sdpOffer: string,
+    nearField: boolean,
+  ): Promise<RealtimeSessionResponse> {
+    let lastError: Error | null = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = await this.fetchImpl(this.sessionEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sdp: sdpOffer,
+            targetLanguage: this.targetLanguage,
+            speed: this.speed,
+            nearField,
+          }),
+        });
+
+        if (!res.ok) {
+          let errMessage = `Could not connect live translation (HTTP ${res.status}). Tap Try Again.`;
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) errMessage = errJson.error;
+          } catch {
+            // Keep default
+          }
+          // Do not retry 4xx validation/origin errors
+          if (res.status >= 400 && res.status < 500) {
+            throw new Error(errMessage);
+          }
+          lastError = new Error(errMessage);
+          continue;
+        }
+
+        const data = (await res.json()) as RealtimeSessionResponse;
+        if (!data?.answerSdp) {
+          throw new Error("Live audio handshake returned an empty answer. Tap Try Again.");
+        }
+        return data;
+      } catch (err) {
+        lastError =
+          err instanceof Error
+            ? err
+            : new Error("Could not reach translation server. Check your connection and tap Try Again.");
+        if (attempt === 0 && !this.isStopping) {
+          await new Promise((r) => window.setTimeout(r, 400));
+        }
+      }
+    }
+    throw (
+      lastError ||
+      new Error("Could not reach translation server. Check your connection and tap Try Again.")
+    );
   }
 
   private async connect(phase: "connecting" | "reconnecting"): Promise<void> {
@@ -348,21 +403,31 @@ export class IvritEarRealtimeClient {
 
     try {
       if (!this.micStream) {
-        let targetDeviceId = this.deviceId;
-        if (!targetDeviceId || targetDeviceId === "auto") {
+        if (!this.deviceId || this.deviceId === "auto") {
           const initialStream = await this.acquireMic(null);
-          const inputs = await listAudioInputs();
-          const preferred = selectPreferredRoomMic(inputs);
           const currentTrack = initialStream.getAudioTracks()[0];
-          const currentDeviceId = currentTrack?.getSettings?.().deviceId;
-          if (preferred && preferred.deviceId && preferred.deviceId !== currentDeviceId) {
-            initialStream.getTracks().forEach((t) => t.stop());
-            this.micStream = await this.acquireMic(preferred.deviceId);
+          const currentLabel = currentTrack?.label?.trim() || "";
+
+          // Only switch mics on Android if Chrome grabbed a Bluetooth headset mic and a phone mic is available
+          if (isBluetoothMicLabel(currentLabel)) {
+            try {
+              const inputs = await listAudioInputs();
+              const preferred = selectPreferredRoomMic(inputs);
+              if (preferred && !preferred.isBluetooth) {
+                const betterStream = await this.acquireMic(preferred.deviceId);
+                initialStream.getTracks().forEach((t) => t.stop());
+                this.micStream = betterStream;
+              } else {
+                this.micStream = initialStream;
+              }
+            } catch {
+              this.micStream = initialStream;
+            }
           } else {
             this.micStream = initialStream;
           }
         } else {
-          this.micStream = await this.acquireMic(targetDeviceId);
+          this.micStream = await this.acquireMic(this.deviceId);
         }
 
         const activeTrack = this.micStream.getAudioTracks()[0];
@@ -384,43 +449,6 @@ export class IvritEarRealtimeClient {
 
     const activeMicLabel = this.micStream.getAudioTracks()[0]?.label || "";
     const nearField = isBluetoothMicLabel(activeMicLabel);
-
-    let tokenData: RealtimeTokenResponse;
-    try {
-      const tokenRes = await this.fetchImpl(this.tokenEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          targetLanguage: this.targetLanguage,
-          speed: this.speed,
-          nearField,
-        }),
-      });
-      if (!tokenRes.ok) {
-        let errMessage = "Could not start live translation session. Please try again.";
-        try {
-          const errJson = (await tokenRes.json()) as { error?: string };
-          if (errJson?.error) errMessage = errJson.error;
-        } catch {
-          // Use default message
-        }
-        throw new Error(errMessage);
-      }
-      tokenData = (await tokenRes.json()) as RealtimeTokenResponse;
-      if (!tokenData.clientSecret) {
-        throw new Error("Live session token was empty. Please try again.");
-      }
-    } catch (err) {
-      this.cleanupConnection(false);
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : "Could not reach translation server. Check your internet connection and tap Try Again.";
-      this.callbacks.onStatusChange("error", msg);
-      return;
-    }
-
-    if (this.isStopping) return;
 
     try {
       this.cleanupConnection(false);
@@ -475,33 +503,22 @@ export class IvritEarRealtimeClient {
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
-      const sdpRes = await this.fetchImpl(this.callsEndpoint, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${tokenData.clientSecret}`,
-          "Content-Type": "application/sdp",
-        },
-        body: offer.sdp,
-      });
-
-      if (!sdpRes.ok) {
-        const detail = await sdpRes.text().catch(() => "");
-        throw new Error(
-          detail
-            ? `OpenAI live audio handshake failed (HTTP ${sdpRes.status}).`
-            : `Could not connect live voice stream (HTTP ${sdpRes.status}).`,
-        );
+      if (!offer.sdp) {
+        throw new Error("Browser did not create a WebRTC audio offer. Tap Try Again.");
       }
 
-      const answerSdp = await sdpRes.text();
-      await pc.setRemoteDescription({ type: "answer", sdp: answerSdp });
+      const sessionData = await this.exchangeSdpWithRetry(offer.sdp, nearField);
+      if (this.isStopping) return;
+
+      await pc.setRemoteDescription({ type: "answer", sdp: sessionData.answerSdp });
     } catch (err) {
       this.cleanupConnection(false);
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : "Live audio connection failed. Check your signal and tap Try Again.";
-      this.callbacks.onStatusChange("error", msg);
+      const rawMsg = err instanceof Error ? err.message : "";
+      const friendly =
+        !rawMsg || /failed to fetch/i.test(rawMsg)
+          ? "Could not reach live translation server. Check Wi-Fi or mobile data and tap Try Again."
+          : rawMsg;
+      this.callbacks.onStatusChange("error", friendly);
     }
   }
 
@@ -541,8 +558,8 @@ export class IvritEarRealtimeClient {
       this.rolloverTimer = null;
     }
     this.responseActive = false;
+    this.activeItemId = null;
     this.pendingTurns = [];
-    this.retainedHebrewItemIds = [];
     this.activeResponseBuffers.clear();
 
     if (this.dc) {

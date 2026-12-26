@@ -134,26 +134,17 @@ test.describe("IvritEar Android PWA Black-Box E2E", () => {
       (window as unknown as { RTCPeerConnection: unknown }).RTCPeerConnection = MockPeerConnection;
     });
 
-    await page.route("**/api/realtime-token", async (route) => {
+    await page.route("**/api/realtime-session", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
-          clientSecret: "ek_e2e_mock",
-          expiresAt: 1800000000,
+          answerSdp: "v=0\r\nmock-answer",
           model: "gpt-realtime-2.1-mini",
           targetLanguage: "en",
           voice: "marin",
           speed: 1.15,
         }),
-      });
-    });
-
-    await page.route("https://api.openai.com/v1/realtime/calls", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/sdp",
-        body: "v=0\r\nmock-answer",
       });
     });
 

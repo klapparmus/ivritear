@@ -1,4 +1,9 @@
-import { healthRoute, realtimeTokenRoute, type WorkerEnv } from "./server/realtime-token";
+import {
+  healthRoute,
+  realtimeSessionRoute,
+  realtimeTokenRoute,
+  type WorkerEnv,
+} from "./server/realtime-token";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json",
@@ -18,6 +23,10 @@ export default {
         });
       }
       return healthRoute(env);
+    }
+
+    if (url.pathname === "/api/realtime-session") {
+      return realtimeSessionRoute(request, env);
     }
 
     if (url.pathname === "/api/realtime-token") {

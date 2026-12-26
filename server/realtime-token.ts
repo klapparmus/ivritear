@@ -17,6 +17,10 @@ export interface TokenRequestBody {
   nearField?: boolean;
 }
 
+export interface SessionRequestBody extends TokenRequestBody {
+  sdp?: string;
+}
+
 const DEFAULT_MODEL_FALLBACKS = [
   "gpt-realtime-2.1-mini",
   "gpt-realtime-mini",
@@ -37,6 +41,13 @@ const ALLOWED_VOICES = new Set([
   "verse",
 ]);
 
+/**
+ * Prevents gpt-4o-mini-transcribe from romanizing short Hebrew words (e.g. "שלום" -> "Shalom"),
+ * while preserving Cyrillic for Russian and Latin for English so our Hebrew-script gate is exact.
+ */
+export const NATIVE_SCRIPT_TRANSCRIPTION_PROMPT =
+  "Transcribe verbatim in each spoken language's native script only: Hebrew in Hebrew letters (עברית, שלום, תודה, רגע, מה נשמע), Russian in Cyrillic (привет, хорошо), English in Latin. Never transliterate or romanize Hebrew into Latin letters.";
+
 const BASE_HEADERS: Record<string, string> = {
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
@@ -44,7 +55,7 @@ const BASE_HEADERS: Record<string, string> = {
 };
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 30;
+const RATE_LIMIT_MAX_REQUESTS = 40;
 const ipBuckets = new Map<string, { windowStart: number; count: number }>();
 
 export function resetRateLimitsForTests(): void {
@@ -110,14 +121,15 @@ function getCorsContext(request: Request, env: WorkerEnv) {
   const allowedOrigin = Boolean(
     origin && (origin === url.origin || allowlist.includes(origin)),
   );
-  const corsHeaders: Record<string, string> = allowedOrigin && origin
-    ? {
-        "Access-Control-Allow-Origin": origin,
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
-        Vary: "Origin",
-      }
-    : {};
+  const corsHeaders: Record<string, string> =
+    allowedOrigin && origin
+      ? {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+          Vary: "Origin",
+        }
+      : {};
   return { origin, allowedOrigin, corsHeaders };
 }
 
@@ -135,6 +147,44 @@ function checkRateLimit(request: Request, now = Date.now()): boolean {
   return existing.count <= RATE_LIMIT_MAX_REQUESTS;
 }
 
+export function buildRealtimeSessionConfig(options: {
+  model: string;
+  transcribeModel: string;
+  targetLanguage: TargetLanguage;
+  voice: string;
+  speed: number;
+  nearField: boolean;
+}) {
+  return {
+    type: "realtime",
+    model: options.model,
+    instructions: buildInterpreterInstructions(options.targetLanguage),
+    audio: {
+      input: {
+        noise_reduction: {
+          type: options.nearField ? "near_field" : "far_field",
+        },
+        transcription: {
+          model: options.transcribeModel,
+          prompt: NATIVE_SCRIPT_TRANSCRIPTION_PROMPT,
+        },
+        turn_detection: {
+          type: "server_vad",
+          create_response: false,
+          interrupt_response: false,
+          threshold: 0.45,
+          prefix_padding_ms: 250,
+          silence_duration_ms: 420,
+        },
+      },
+      output: {
+        voice: options.voice,
+        speed: options.speed,
+      },
+    },
+  };
+}
+
 export function buildClientSecretPayload(options: {
   model: string;
   transcribeModel: string;
@@ -148,33 +198,7 @@ export function buildClientSecretPayload(options: {
       anchor: "created_at",
       seconds: 600,
     },
-    session: {
-      type: "realtime",
-      model: options.model,
-      instructions: buildInterpreterInstructions(options.targetLanguage),
-      audio: {
-        input: {
-          noise_reduction: {
-            type: options.nearField ? "near_field" : "far_field",
-          },
-          transcription: {
-            model: options.transcribeModel,
-          },
-          turn_detection: {
-            type: "server_vad",
-            create_response: false,
-            interrupt_response: false,
-            threshold: 0.45,
-            prefix_padding_ms: 200,
-            silence_duration_ms: 280,
-          },
-        },
-        output: {
-          voice: options.voice,
-          speed: options.speed,
-        },
-      },
-    },
+    session: buildRealtimeSessionConfig(options),
   };
 }
 
@@ -189,64 +213,227 @@ export function healthRoute(env: WorkerEnv): Response {
   });
 }
 
-export async function realtimeTokenRoute(
-  request: Request,
-  env: WorkerEnv = {},
-  fetchImpl: typeof fetch = fetch,
-): Promise<Response> {
+function validatePostGuards(request: Request, env: WorkerEnv) {
   const { origin, allowedOrigin, corsHeaders } = getCorsContext(request, env);
 
   if (origin && !allowedOrigin) {
-    return jsonReply({ error: "Origin not allowed." }, 403);
+    return { errorResponse: jsonReply({ error: "Origin not allowed." }, 403), corsHeaders };
   }
 
   if (request.headers.get("Sec-Fetch-Site") === "cross-site" && !allowedOrigin) {
-    return jsonReply({ error: "Cross-site requests are not allowed." }, 403);
+    return {
+      errorResponse: jsonReply({ error: "Cross-site requests are not allowed." }, 403),
+      corsHeaders,
+    };
   }
 
   if (request.method === "OPTIONS") {
     const reqMethod = request.headers.get("Access-Control-Request-Method");
     if (reqMethod && reqMethod !== "POST") {
-      return jsonReply({ error: "Method not allowed." }, 405, {
-        Allow: "POST, OPTIONS",
-        ...corsHeaders,
-      });
+      return {
+        errorResponse: jsonReply({ error: "Method not allowed." }, 405, {
+          Allow: "POST, OPTIONS",
+          ...corsHeaders,
+        }),
+        corsHeaders,
+      };
     }
-    return new Response(null, {
-      status: 204,
-      headers: {
-        Allow: "POST, OPTIONS",
-        ...corsHeaders,
-      },
-    });
+    return {
+      errorResponse: new Response(null, {
+        status: 204,
+        headers: { Allow: "POST, OPTIONS", ...corsHeaders },
+      }),
+      corsHeaders,
+    };
   }
 
   if (request.method !== "POST") {
-    return jsonReply({ error: "Method not allowed." }, 405, {
-      Allow: "POST, OPTIONS",
-      ...corsHeaders,
-    });
+    return {
+      errorResponse: jsonReply({ error: "Method not allowed." }, 405, {
+        Allow: "POST, OPTIONS",
+        ...corsHeaders,
+      }),
+      corsHeaders,
+    };
   }
 
   if (!checkRateLimit(request)) {
-    return jsonReply(
-      { error: "Too many live session requests. Wait a minute and try again." },
-      429,
+    return {
+      errorResponse: jsonReply(
+        { error: "Too many live session requests. Wait a minute and try again." },
+        429,
+        corsHeaders,
+      ),
       corsHeaders,
-    );
+    };
   }
 
   const apiKey = typeof env.OPENAI_API_KEY === "string" ? env.OPENAI_API_KEY.trim() : "";
   if (!apiKey) {
+    return {
+      errorResponse: jsonReply(
+        {
+          error:
+            "Live translation is not configured yet. Add OPENAI_API_KEY to your Cloudflare Worker secrets.",
+        },
+        503,
+        corsHeaders,
+      ),
+      corsHeaders,
+    };
+  }
+
+  return { errorResponse: null, corsHeaders, apiKey };
+}
+
+/**
+ * Unified server-side WebRTC SDP handshake (POST /api/realtime-session).
+ * Browser posts its SDP offer to this same-origin Worker endpoint; Worker performs the
+ * multipart/form-data POST to OpenAI /v1/realtime/calls and returns the SDP answer directly.
+ * Eliminates browser cross-origin CORS fetches to api.openai.com on mobile networks and halves startup latency.
+ */
+export async function realtimeSessionRoute(
+  request: Request,
+  env: WorkerEnv = {},
+  fetchImpl: typeof fetch = fetch,
+): Promise<Response> {
+  const guard = validatePostGuards(request, env);
+  if (guard.errorResponse || !guard.apiKey) return guard.errorResponse!;
+  const { corsHeaders, apiKey } = guard;
+
+  let body: SessionRequestBody;
+  try {
+    const raw = await request.text();
+    if (raw.length > 65_536) {
+      return jsonReply({ error: "Session offer payload too large." }, 413, corsHeaders);
+    }
+    body = JSON.parse(raw) as SessionRequestBody;
+  } catch {
+    return jsonReply({ error: "Invalid JSON payload." }, 400, corsHeaders);
+  }
+
+  const sdp = typeof body?.sdp === "string" ? body.sdp.trim() : "";
+  if (!sdp || !sdp.startsWith("v=0")) {
+    return jsonReply({ error: "Valid WebRTC SDP offer is required." }, 400, corsHeaders);
+  }
+
+  const targetLanguage: TargetLanguage = body.targetLanguage === "ru" ? "ru" : "en";
+  const speed = clampVoiceSpeed(body.speed);
+  const voice = resolveVoice(body.voice, env.OPENAI_REALTIME_VOICE);
+  const nearField = body.nearField === true;
+  const transcribeModel =
+    (typeof env.OPENAI_TRANSCRIBE_MODEL === "string" && env.OPENAI_TRANSCRIBE_MODEL.trim()) ||
+    "gpt-4o-mini-transcribe";
+
+  const preferredModel =
+    (typeof env.OPENAI_REALTIME_MODEL === "string" && env.OPENAI_REALTIME_MODEL.trim()) ||
+    DEFAULT_MODEL_FALLBACKS[0];
+  const modelCandidates = Array.from(new Set([preferredModel, ...DEFAULT_MODEL_FALLBACKS]));
+
+  let upstreamRes: Response | null = null;
+  let usedModel = preferredModel;
+  let lastErrorDetail = "";
+
+  for (let i = 0; i < modelCandidates.length; i += 1) {
+    usedModel = modelCandidates[i];
+    const sessionConfig = buildRealtimeSessionConfig({
+      model: usedModel,
+      transcribeModel,
+      targetLanguage,
+      voice,
+      speed,
+      nearField,
+    });
+
+    const formData = new FormData();
+    formData.set("sdp", sdp);
+    formData.set("session", JSON.stringify(sessionConfig));
+
+    try {
+      upstreamRes = await fetchImpl("https://api.openai.com/v1/realtime/calls", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: formData,
+      });
+    } catch (err) {
+      const detail = sanitizeErrorDetail(err instanceof Error ? err.message : "Network error");
+      return jsonReply(
+        { error: `Could not reach OpenAI Realtime service (${detail}).` },
+        502,
+        corsHeaders,
+      );
+    }
+
+    if (upstreamRes.ok) {
+      break;
+    }
+
+    try {
+      const rawErr = await upstreamRes.text();
+      try {
+        const parsedErr = JSON.parse(rawErr) as { error?: { message?: string } };
+        lastErrorDetail = sanitizeErrorDetail(parsedErr?.error?.message || rawErr);
+      } catch {
+        lastErrorDetail = sanitizeErrorDetail(rawErr);
+      }
+    } catch {
+      lastErrorDetail = upstreamRes.statusText || "Upstream error";
+    }
+
+    const shouldFallback =
+      upstreamRes.status === 404 ||
+      (upstreamRes.status === 400 && /model/i.test(lastErrorDetail));
+    if (!shouldFallback || i === modelCandidates.length - 1) {
+      return jsonReply(
+        {
+          error: `OpenAI Realtime session error (HTTP ${upstreamRes.status}): ${lastErrorDetail}`,
+        },
+        502,
+        corsHeaders,
+      );
+    }
+  }
+
+  if (!upstreamRes || !upstreamRes.ok) {
     return jsonReply(
-      {
-        error:
-          "Live translation is not configured yet. Add OPENAI_API_KEY to your Cloudflare Worker secrets.",
-      },
-      503,
+      { error: `OpenAI Realtime session error: ${lastErrorDetail || "Unavailable"}` },
+      502,
       corsHeaders,
     );
   }
+
+  const answerSdp = await upstreamRes.text();
+  if (!answerSdp || !answerSdp.trim().startsWith("v=0")) {
+    return jsonReply(
+      { error: "OpenAI returned an invalid WebRTC SDP answer." },
+      502,
+      corsHeaders,
+    );
+  }
+
+  return jsonReply(
+    {
+      answerSdp,
+      model: usedModel,
+      targetLanguage,
+      voice,
+      speed,
+    },
+    200,
+    corsHeaders,
+  );
+}
+
+export async function realtimeTokenRoute(
+  request: Request,
+  env: WorkerEnv = {},
+  fetchImpl: typeof fetch = fetch,
+): Promise<Response> {
+  const guard = validatePostGuards(request, env);
+  if (guard.errorResponse || !guard.apiKey) return guard.errorResponse!;
+  const { corsHeaders, apiKey } = guard;
 
   let body: TokenRequestBody = {};
   const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
@@ -331,7 +518,6 @@ export async function realtimeTokenRoute(
       lastErrorDetail = upstreamRes.statusText || "Upstream error";
     }
 
-    // Retry with next realtime model candidate only if model was unavailable (404 / model_not_found)
     const shouldFallback =
       upstreamRes.status === 404 ||
       (upstreamRes.status === 400 && /model/i.test(lastErrorDetail));
@@ -340,7 +526,7 @@ export async function realtimeTokenRoute(
         {
           error: `OpenAI Realtime token error (HTTP ${upstreamRes.status}): ${lastErrorDetail}`,
         },
-        upstreamRes.status === 401 ? 502 : 502,
+        502,
         corsHeaders,
       );
     }
