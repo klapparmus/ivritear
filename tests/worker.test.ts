@@ -38,7 +38,7 @@ describe("Worker & OpenAI Realtime Session/Token API (WS-1)", () => {
       const headers = init?.headers as Record<string, string>;
       expect(headers.Authorization).toBe("Bearer sk-test-key");
       const form = init?.body as FormData;
-      expect(form.get("sdp")).toBe("v=0\r\nfake-offer");
+      expect(form.get("sdp")).toBe("v=0\r\nfake-offer\r\n");
 
       const session = JSON.parse(String(form.get("session")));
       expect(session.type).toBe("realtime");

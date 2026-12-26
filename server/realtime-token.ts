@@ -312,10 +312,11 @@ export async function realtimeSessionRoute(
     return jsonReply({ error: "Invalid JSON payload." }, 400, corsHeaders);
   }
 
-  const sdp = typeof body?.sdp === "string" ? body.sdp.trim() : "";
-  if (!sdp || !sdp.startsWith("v=0")) {
+  const rawSdp = typeof body?.sdp === "string" ? body.sdp : "";
+  if (!rawSdp.trimStart().startsWith("v=0")) {
     return jsonReply({ error: "Valid WebRTC SDP offer is required." }, 400, corsHeaders);
   }
+  const sdp = rawSdp.replace(/\r?\n/g, "\r\n").replace(/(?:\r\n)*$/, "\r\n");
 
   const targetLanguage: TargetLanguage = body.targetLanguage === "ru" ? "ru" : "en";
   const speed = clampVoiceSpeed(body.speed);
