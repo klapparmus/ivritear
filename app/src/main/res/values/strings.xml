@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hebrewpreter</string>
+    <string name="notif_channel_name">Live Interpreter</string>
+    <string name="notif_channel_desc">Keeps Hebrewpreter listening continuously while screen is locked.</string>
+    <string name="notif_turn_off">Turn Off</string>
+</resources>

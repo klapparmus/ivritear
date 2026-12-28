@@ -1,0 +1,2013 @@
+{
+  "name": "Hebrewpreter 10-Minute 3-Speaker Benchmark Manifest",
+  "durationMs": 601000,
+  "silenceTailMs": 60000,
+  "counts": {
+    "hebrew": 100,
+    "numberOrNegationChecks": 10,
+    "russian": 50,
+    "english": 50
+  },
+  "turns": [
+    {
+      "id": "he-001",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": true,
+      "startMs": 1000,
+      "endMs": 2700,
+      "text": "הרכבת יוצאת בשש וחצי בדיוק",
+      "referenceRu": "Поезд отправляется ровно в шесть тридцать",
+      "referenceEn": "The train leaves at 6:30 sharp"
+    },
+    {
+      "id": "he-002",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": true,
+      "startMs": 3800,
+      "endMs": 5500,
+      "text": "הכרטיס עולה ארבעים וחמישה שקלים",
+      "referenceRu": "Билет стоит сорок пять шекелей",
+      "referenceEn": "The ticket costs 45 shekels"
+    },
+    {
+      "id": "ru-001",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 6600,
+      "endMs": 8000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-001",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 9200,
+      "endMs": 10600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-003",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": true,
+      "startMs": 11800,
+      "endMs": 13500,
+      "text": "אנחנו לא נוסעים היום לתל אביב",
+      "referenceRu": "Мы сегодня не едем в Тель-Авив",
+      "referenceEn": "We are not going to Tel Aviv today"
+    },
+    {
+      "id": "he-004",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": true,
+      "startMs": 14600,
+      "endMs": 16300,
+      "text": "אל תשכח לקחת שלוש מפתחות",
+      "referenceRu": "Не забудь взять три ключа",
+      "referenceEn": "Don't forget to take three keys"
+    },
+    {
+      "id": "ru-002",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 17400,
+      "endMs": 18800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-002",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 20000,
+      "endMs": 21400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-005",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": true,
+      "startMs": 22600,
+      "endMs": 24300,
+      "text": "אין כאן אף אחד בשעה שמונה",
+      "referenceRu": "Здесь никого нет в восемь часов",
+      "referenceEn": "Nobody is here at eight o'clock"
+    },
+    {
+      "id": "he-006",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": true,
+      "startMs": 25400,
+      "endMs": 27100,
+      "text": "הפגישה נדחתה משתיים לארבע",
+      "referenceRu": "Встречу перенесли с двух на четыре",
+      "referenceEn": "The meeting moved from two to four"
+    },
+    {
+      "id": "ru-003",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 28200,
+      "endMs": 29600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-003",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 30800,
+      "endMs": 32200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-007",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": true,
+      "startMs": 33400,
+      "endMs": 35100,
+      "text": "לא אמרתי מאה אלא מאתיים",
+      "referenceRu": "Я сказал не сто, а двести",
+      "referenceEn": "I didn't say one hundred, I said two hundred"
+    },
+    {
+      "id": "he-008",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": true,
+      "startMs": 36200,
+      "endMs": 37900,
+      "text": "החנות סגורה ביום שבת לחלוטין",
+      "referenceRu": "Магазин полностью закрыт в субботу",
+      "referenceEn": "The store is completely closed on Saturday"
+    },
+    {
+      "id": "ru-004",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 39000,
+      "endMs": 40400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-004",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 41600,
+      "endMs": 43000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-009",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": true,
+      "startMs": 44200,
+      "endMs": 45900,
+      "text": "תביא שני בקבוקי מים ולא קפה",
+      "referenceRu": "Принеси две бутылки воды, а не кофе",
+      "referenceEn": "Bring two bottles of water and not coffee"
+    },
+    {
+      "id": "he-010",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": true,
+      "startMs": 47000,
+      "endMs": 48700,
+      "text": "נשארו רק חמש עשרה דקות ליציאה",
+      "referenceRu": "До выхода осталось всего пятнадцать минут",
+      "referenceEn": "Only fifteen minutes remain until departure"
+    },
+    {
+      "id": "ru-005",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 49800,
+      "endMs": 51200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-005",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 52400,
+      "endMs": 53800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-011",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 55000,
+      "endMs": 56700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-012",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 57800,
+      "endMs": 59500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-006",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 60600,
+      "endMs": 62000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-006",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 63200,
+      "endMs": 64600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-013",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 65800,
+      "endMs": 67500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-014",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 68600,
+      "endMs": 70300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-007",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 71400,
+      "endMs": 72800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-007",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 74000,
+      "endMs": 75400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-015",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 76600,
+      "endMs": 78300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-016",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 79400,
+      "endMs": 81100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-008",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 82200,
+      "endMs": 83600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-008",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 84800,
+      "endMs": 86200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-017",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 87400,
+      "endMs": 89100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-018",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 90200,
+      "endMs": 91900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-009",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 93000,
+      "endMs": 94400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-009",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 95600,
+      "endMs": 97000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-019",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 98200,
+      "endMs": 99900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-020",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 101000,
+      "endMs": 102700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-010",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 103800,
+      "endMs": 105200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-010",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 106400,
+      "endMs": 107800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-021",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 109000,
+      "endMs": 110700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-022",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 111800,
+      "endMs": 113500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-011",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 114600,
+      "endMs": 116000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-011",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 117200,
+      "endMs": 118600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-023",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 119800,
+      "endMs": 121500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-024",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 122600,
+      "endMs": 124300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-012",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 125400,
+      "endMs": 126800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-012",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 128000,
+      "endMs": 129400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-025",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 130600,
+      "endMs": 132300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-026",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 133400,
+      "endMs": 135100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-013",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 136200,
+      "endMs": 137600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-013",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 138800,
+      "endMs": 140200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-027",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 141400,
+      "endMs": 143100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-028",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 144200,
+      "endMs": 145900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-014",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 147000,
+      "endMs": 148400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-014",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 149600,
+      "endMs": 151000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-029",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 152200,
+      "endMs": 153900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-030",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 155000,
+      "endMs": 156700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-015",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 157800,
+      "endMs": 159200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-015",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 160400,
+      "endMs": 161800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-031",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 163000,
+      "endMs": 164700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-032",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 165800,
+      "endMs": 167500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-016",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 168600,
+      "endMs": 170000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-016",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 171200,
+      "endMs": 172600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-033",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 173800,
+      "endMs": 175500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-034",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 176600,
+      "endMs": 178300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-017",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 179400,
+      "endMs": 180800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-017",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 182000,
+      "endMs": 183400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-035",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 184600,
+      "endMs": 186300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-036",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 187400,
+      "endMs": 189100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-018",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 190200,
+      "endMs": 191600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-018",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 192800,
+      "endMs": 194200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-037",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 195400,
+      "endMs": 197100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-038",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 198200,
+      "endMs": 199900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-019",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 201000,
+      "endMs": 202400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-019",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 203600,
+      "endMs": 205000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-039",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 206200,
+      "endMs": 207900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-040",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 209000,
+      "endMs": 210700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-020",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 211800,
+      "endMs": 213200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-020",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 214400,
+      "endMs": 215800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-041",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 217000,
+      "endMs": 218700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-042",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 219800,
+      "endMs": 221500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-021",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 222600,
+      "endMs": 224000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-021",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 225200,
+      "endMs": 226600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-043",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 227800,
+      "endMs": 229500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-044",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 230600,
+      "endMs": 232300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-022",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 233400,
+      "endMs": 234800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-022",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 236000,
+      "endMs": 237400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-045",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 238600,
+      "endMs": 240300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-046",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 241400,
+      "endMs": 243100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-023",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 244200,
+      "endMs": 245600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-023",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 246800,
+      "endMs": 248200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-047",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 249400,
+      "endMs": 251100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-048",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 252200,
+      "endMs": 253900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-024",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 255000,
+      "endMs": 256400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-024",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 257600,
+      "endMs": 259000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-049",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 260200,
+      "endMs": 261900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-050",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 263000,
+      "endMs": 264700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-025",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 265800,
+      "endMs": 267200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-025",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 268400,
+      "endMs": 269800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-051",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 271000,
+      "endMs": 272700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-052",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 273800,
+      "endMs": 275500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-026",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 276600,
+      "endMs": 278000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-026",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 279200,
+      "endMs": 280600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-053",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 281800,
+      "endMs": 283500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-054",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 284600,
+      "endMs": 286300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-027",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 287400,
+      "endMs": 288800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-027",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 290000,
+      "endMs": 291400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-055",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 292600,
+      "endMs": 294300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-056",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 295400,
+      "endMs": 297100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-028",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 298200,
+      "endMs": 299600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-028",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 300800,
+      "endMs": 302200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-057",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 303400,
+      "endMs": 305100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-058",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 306200,
+      "endMs": 307900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-029",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 309000,
+      "endMs": 310400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-029",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 311600,
+      "endMs": 313000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-059",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 314200,
+      "endMs": 315900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-060",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 317000,
+      "endMs": 318700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-030",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 319800,
+      "endMs": 321200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-030",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 322400,
+      "endMs": 323800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-061",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 325000,
+      "endMs": 326700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-062",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 327800,
+      "endMs": 329500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-031",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 330600,
+      "endMs": 332000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-031",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 333200,
+      "endMs": 334600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-063",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 335800,
+      "endMs": 337500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-064",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 338600,
+      "endMs": 340300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-032",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 341400,
+      "endMs": 342800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-032",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 344000,
+      "endMs": 345400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-065",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 346600,
+      "endMs": 348300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-066",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 349400,
+      "endMs": 351100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-033",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 352200,
+      "endMs": 353600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-033",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 354800,
+      "endMs": 356200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-067",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 357400,
+      "endMs": 359100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-068",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 360200,
+      "endMs": 361900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-034",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 363000,
+      "endMs": 364400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-034",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 365600,
+      "endMs": 367000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-069",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 368200,
+      "endMs": 369900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-070",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 371000,
+      "endMs": 372700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-035",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 373800,
+      "endMs": 375200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-035",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 376400,
+      "endMs": 377800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-071",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 379000,
+      "endMs": 380700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-072",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 381800,
+      "endMs": 383500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-036",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 384600,
+      "endMs": 386000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-036",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 387200,
+      "endMs": 388600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-073",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 389800,
+      "endMs": 391500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-074",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 392600,
+      "endMs": 394300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-037",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 395400,
+      "endMs": 396800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-037",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 398000,
+      "endMs": 399400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-075",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 400600,
+      "endMs": 402300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-076",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 403400,
+      "endMs": 405100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-038",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 406200,
+      "endMs": 407600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-038",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 408800,
+      "endMs": 410200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-077",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 411400,
+      "endMs": 413100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-078",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 414200,
+      "endMs": 415900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-039",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 417000,
+      "endMs": 418400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-039",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 419600,
+      "endMs": 421000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-079",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 422200,
+      "endMs": 423900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-080",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 425000,
+      "endMs": 426700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-040",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 427800,
+      "endMs": 429200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-040",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 430400,
+      "endMs": 431800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-081",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 433000,
+      "endMs": 434700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-082",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 435800,
+      "endMs": 437500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-041",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 438600,
+      "endMs": 440000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-041",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 441200,
+      "endMs": 442600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-083",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 443800,
+      "endMs": 445500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-084",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 446600,
+      "endMs": 448300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-042",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 449400,
+      "endMs": 450800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-042",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 452000,
+      "endMs": 453400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-085",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 454600,
+      "endMs": 456300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-086",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 457400,
+      "endMs": 459100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-043",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 460200,
+      "endMs": 461600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-043",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 462800,
+      "endMs": 464200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-087",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 465400,
+      "endMs": 467100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-088",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 468200,
+      "endMs": 469900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-044",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 471000,
+      "endMs": 472400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-044",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 473600,
+      "endMs": 475000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-089",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 476200,
+      "endMs": 477900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-090",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 479000,
+      "endMs": 480700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-045",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 481800,
+      "endMs": 483200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-045",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 484400,
+      "endMs": 485800,
+      "text": "We should leave before the traffic starts."
+    },
+    {
+      "id": "he-091",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 487000,
+      "endMs": 488700,
+      "text": "ניפגש בתחנה המרכזית ליד השער הראשי",
+      "referenceRu": "Встретимся на центральной станции у главного входа",
+      "referenceEn": "Let's meet at the central station by the main gate"
+    },
+    {
+      "id": "he-092",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 489800,
+      "endMs": 491500,
+      "text": "האוכל כאן ממש טעים ושקט נעים",
+      "referenceRu": "Еда здесь очень вкусная и приятно тихо",
+      "referenceEn": "The food here is really tasty and pleasantly quiet"
+    },
+    {
+      "id": "ru-046",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 492600,
+      "endMs": 494000,
+      "text": "Где вы сейчас находитесь?"
+    },
+    {
+      "id": "en-046",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 495200,
+      "endMs": 496600,
+      "text": "I'll call you back in five minutes."
+    },
+    {
+      "id": "he-093",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 497800,
+      "endMs": 499500,
+      "text": "אפשר לקבל בבקשה את החשבון לשולחן",
+      "referenceRu": "Можно, пожалуйста, счет к столу",
+      "referenceEn": "Could we please get the bill for the table"
+    },
+    {
+      "id": "he-094",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 500600,
+      "endMs": 502300,
+      "text": "מחר בבוקר יש לנו פגישה חשובה במשרד",
+      "referenceRu": "Завтра утром у нас важная встреча в офисе",
+      "referenceEn": "Tomorrow morning we have an important meeting at the office"
+    },
+    {
+      "id": "ru-047",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 503400,
+      "endMs": 504800,
+      "text": "Позвони мне когда приедешь домой."
+    },
+    {
+      "id": "en-047",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 506000,
+      "endMs": 507400,
+      "text": "Let's grab coffee near the station."
+    },
+    {
+      "id": "he-095",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 508600,
+      "endMs": 510300,
+      "text": "איפה נמצאת הכניסה לחניון התת קרקעי",
+      "referenceRu": "Где находится въезд в подземную парковку",
+      "referenceEn": "Where is the entrance to the underground parking"
+    },
+    {
+      "id": "he-096",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 511400,
+      "endMs": 513100,
+      "text": "הדרך הביתה לוקחת בערך עשרים דקות",
+      "referenceRu": "Дорога домой занимает около двадцати минут",
+      "referenceEn": "The way home takes about twenty minutes"
+    },
+    {
+      "id": "ru-048",
+      "language": "ru",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 514200,
+      "endMs": 515600,
+      "text": "Сегодня очень хорошая погода на улице."
+    },
+    {
+      "id": "en-048",
+      "language": "en",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 516800,
+      "endMs": 518200,
+      "text": "Did you check the train schedule yet?"
+    },
+    {
+      "id": "he-097",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 519400,
+      "endMs": 521100,
+      "text": "תודה רבה על העזרה שלך היום",
+      "referenceRu": "Большое спасибо за твою помощь сегодня",
+      "referenceEn": "Thank you very much for your help today"
+    },
+    {
+      "id": "he-098",
+      "language": "he",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 522200,
+      "endMs": 523900,
+      "text": "מתי האוטובוס הבא מגיע לרציף הזה",
+      "referenceRu": "Когда следующий автобус придет на эту платформу",
+      "referenceEn": "When does the next bus arrive at this platform"
+    },
+    {
+      "id": "ru-049",
+      "language": "ru",
+      "speaker": "speaker_c",
+      "isNumberOrNegationCheck": false,
+      "startMs": 525000,
+      "endMs": 526400,
+      "text": "Давайте встретимся завтра утром в офисе."
+    },
+    {
+      "id": "en-049",
+      "language": "en",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 527600,
+      "endMs": 529000,
+      "text": "Please send me the updated address."
+    },
+    {
+      "id": "he-099",
+      "language": "he",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 530200,
+      "endMs": 531900,
+      "text": "אני חושב שכדאי שנצא מוקדם יותר",
+      "referenceRu": "Я думаю, нам стоит выйти пораньше",
+      "referenceEn": "I think we should leave earlier"
+    },
+    {
+      "id": "he-100",
+      "language": "he",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 533000,
+      "endMs": 534700,
+      "text": "המזג אוויר היום הרבה יותר נעים מאתמול",
+      "referenceRu": "Погода сегодня намного приятнее, чем вчера",
+      "referenceEn": "The weather today is much nicer than yesterday"
+    },
+    {
+      "id": "ru-050",
+      "language": "ru",
+      "speaker": "speaker_a",
+      "isNumberOrNegationCheck": false,
+      "startMs": 535800,
+      "endMs": 537200,
+      "text": "Сколько стоит билет до центра города?"
+    },
+    {
+      "id": "en-050",
+      "language": "en",
+      "speaker": "speaker_b",
+      "isNumberOrNegationCheck": false,
+      "startMs": 538400,
+      "endMs": 539800,
+      "text": "We should leave before the traffic starts."
+    }
+  ]
+}
