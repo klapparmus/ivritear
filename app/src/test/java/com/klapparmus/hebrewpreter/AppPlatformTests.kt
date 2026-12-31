@@ -11,8 +11,15 @@ import com.klapparmus.hebrewpreter.data.LocalConversationStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
+import com.klapparmus.hebrewpreter.audio.AiCoreSpeechEngine
+import com.klapparmus.hebrewpreter.audio.DirectTranslationStreamTracker
+import com.klapparmus.hebrewpreter.audio.HebrewAudioBackend
+import com.klapparmus.hebrewpreter.audio.ProbeAvailability
+import com.klapparmus.hebrewpreter.audio.ProbeOutcome
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
@@ -110,5 +117,63 @@ class AppPlatformTests {
         assertTrue(result.summary.passCoverage)
         assertTrue(result.summary.passFiltering)
         assertTrue(result.markdownReport.contains("# Hebrewpreter — On-Device AICore Gemma 4 Benchmark Report"))
+    }
+
+    @Test
+    fun aiCoreSpeechEnginePrioritizesDirectSpeechTranslationThenGenAiAsr() {
+        val direct = AiCoreSpeechEngine.selectBestStatus(
+            targetLanguage = TargetLanguage.RUSSIAN,
+            speechTranslation = ProbeOutcome(ProbeAvailability.AVAILABLE),
+            genAiAsr = ProbeOutcome(ProbeAvailability.AVAILABLE),
+            platformInstalled = false,
+            platformDownloadable = false,
+            platformSupported = true,
+        )
+        assertEquals(HebrewAudioBackend.AICORE_SPEECH_TRANSLATION, direct.backend)
+        assertTrue(direct.directTranslationSupported)
+        assertTrue(direct.hebrewInstalled)
+
+        val genAiFallback = AiCoreSpeechEngine.selectBestStatus(
+            targetLanguage = TargetLanguage.RUSSIAN,
+            speechTranslation = ProbeOutcome(ProbeAvailability.UNAVAILABLE, 606),
+            genAiAsr = ProbeOutcome(ProbeAvailability.DOWNLOADABLE),
+            platformInstalled = false,
+            platformDownloadable = false,
+            platformSupported = true,
+        )
+        assertEquals(HebrewAudioBackend.AICORE_GENAI_ASR, genAiFallback.backend)
+        assertFalse(genAiFallback.directTranslationSupported)
+        assertTrue(genAiFallback.hebrewDownloadable)
+
+        val allUnavailable = AiCoreSpeechEngine.selectBestStatus(
+            targetLanguage = TargetLanguage.ENGLISH,
+            speechTranslation = ProbeOutcome(ProbeAvailability.UNAVAILABLE, 606),
+            genAiAsr = ProbeOutcome(ProbeAvailability.UNAVAILABLE),
+            platformInstalled = false,
+            platformDownloadable = false,
+            platformSupported = true,
+        )
+        assertEquals(HebrewAudioBackend.UNAVAILABLE, allUnavailable.backend)
+        assertFalse(allUnavailable.hebrewInstalled)
+        assertTrue(allUnavailable.detail.contains("606"))
+    }
+
+    @Test
+    fun directTranslationStreamTrackerCommitsOnPunctuationDivergenceAndFlush() {
+        val tracker = DirectTranslationStreamTracker()
+        assertEquals(emptyList<String>(), tracker.onEmission("The train"))
+        assertEquals(
+            listOf("The train leaves at six."),
+            tracker.onEmission("The train leaves at six."),
+        )
+        // Growing next sentence on same stream
+        assertEquals(emptyList<String>(), tracker.onEmission("The train leaves at six. Please hurry"))
+        // Idle flush commits only the new suffix
+        assertEquals("Please hurry", tracker.onIdleFlush())
+        assertNull(tracker.onIdleFlush())
+        // Divergent new utterance resets cleanly
+        assertEquals(emptyList<String>(), tracker.onEmission("Thank you very much"))
+        assertEquals(listOf("Thank you very much"), tracker.onEmission("See you tomorrow"))
+        assertEquals("See you tomorrow", tracker.onIdleFlush())
     }
 }

@@ -20,12 +20,13 @@ import com.klapparmus.hebrewpreter.ai.AiCoreState
 import com.klapparmus.hebrewpreter.ai.AiCoreStatusSnapshot
 import com.klapparmus.hebrewpreter.ai.HebrewTranslator
 import com.klapparmus.hebrewpreter.ai.PrivacySafeLogger
+import com.klapparmus.hebrewpreter.audio.AiCoreSpeechEngine
 import com.klapparmus.hebrewpreter.audio.AndroidTtsAdapter
 import com.klapparmus.hebrewpreter.audio.AudioRouteState
 import com.klapparmus.hebrewpreter.audio.BluetoothRouteGuard
+import com.klapparmus.hebrewpreter.audio.HebrewAudioBackend
 import com.klapparmus.hebrewpreter.audio.OfflineHebrewAsrStatus
 import com.klapparmus.hebrewpreter.audio.OfflineVoiceStatus
-import com.klapparmus.hebrewpreter.audio.OnDeviceHebrewRecognizer
 import com.klapparmus.hebrewpreter.audio.SessionAudioRecorder
 import com.klapparmus.hebrewpreter.core.AlwaysOnMode
 import com.klapparmus.hebrewpreter.core.AlwaysOnSessionStateMachine
@@ -99,11 +100,12 @@ class InterpreterForegroundService : Service() {
     private lateinit var ttsAdapter: AndroidTtsAdapter
     private lateinit var ttsQueue: TtsQueueController
     private lateinit var routeGuard: BluetoothRouteGuard
-    private lateinit var recognizer: OnDeviceHebrewRecognizer
+    private lateinit var speechEngine: AiCoreSpeechEngine
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var watchdogJob: Job? = null
     private var activeRecordingSessionId: String? = null
+    private var directSeqNo: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -139,14 +141,27 @@ class InterpreterForegroundService : Service() {
         }
         routeGuard.startMonitoring()
 
-        recognizer = OnDeviceHebrewRecognizer(
+        speechEngine = AiCoreSpeechEngine(
             context = applicationContext,
-            onPartialText = { partial -> handlePartialAsr(partial) },
-            onFinalText = { finalText -> handleFinalAsr(finalText) },
-            onRmsChangedDb = { db ->
-                val normalized = ((db + 2f) / 12f).coerceIn(0f, 1f)
+            onPartialHebrew = { partial -> handlePartialAsr(partial) },
+            onFinalHebrew = { finalText -> handleFinalAsr(finalText) },
+            onDirectTranslationPartial = { partialTranslation ->
+                if (stateMachine.mode == AlwaysOnMode.LISTENING) {
+                    InterpreterRuntimeBridge.mutableState.value =
+                        InterpreterRuntimeBridge.mutableState.value.copy(
+                            latestTranslation = partialTranslation,
+                        )
+                }
+            },
+            onDirectTranslationFinal = { finalTranslation ->
+                handleDirectTranslation(finalTranslation)
+            },
+            onRmsNormalized = { normalized ->
                 InterpreterRuntimeBridge.mutableState.value =
                     InterpreterRuntimeBridge.mutableState.value.copy(rmsLevel = normalized)
+            },
+            onRawPcmChunk = { bytes, len ->
+                audioRecorder.writeExternalPcm(bytes, len)
             },
         )
 
@@ -157,7 +172,7 @@ class InterpreterForegroundService : Service() {
             }
         }
         serviceScope.launch {
-            recognizer.asrStatus.collect { asr ->
+            speechEngine.status.collect { asr ->
                 InterpreterRuntimeBridge.mutableState.value =
                     InterpreterRuntimeBridge.mutableState.value.copy(asrStatus = asr)
             }
@@ -167,7 +182,7 @@ class InterpreterForegroundService : Service() {
             InterpreterRuntimeBridge.mutableState.value =
                 InterpreterRuntimeBridge.mutableState.value.copy(aiCoreStatus = status)
         }
-        recognizer.checkHebrewPackSupport()
+        speechEngine.probeReadiness(InterpreterRuntimeBridge.mutableState.value.targetLanguage)
         publishState()
     }
 
@@ -196,6 +211,7 @@ class InterpreterForegroundService : Service() {
 
     override fun onDestroy() {
         turnOffInternal()
+        speechEngine.close()
         routeGuard.stopMonitoring()
         ttsAdapter.shutdown()
         translator.close()
@@ -207,6 +223,7 @@ class InterpreterForegroundService : Service() {
     }
 
     fun updateTargetLanguage(language: TargetLanguage) {
+        speechEngine.updateTargetLanguage(language)
         updateNotification()
         publishState()
     }
@@ -222,7 +239,9 @@ class InterpreterForegroundService : Service() {
 
         applyTransition(transition)
         serviceScope.launch {
-            translator.warmup()
+            if (speechEngine.status.value.backend != HebrewAudioBackend.AICORE_SPEECH_TRANSLATION) {
+                translator.warmup()
+            }
         }
         startWatchdog()
         updateNotification()
@@ -245,6 +264,7 @@ class InterpreterForegroundService : Service() {
         if (transition.clearBuffers) {
             chunker.resetSession(transition.sessionId, clock.nowMs())
             reorderBuffer.reset(1L)
+            directSeqNo = 0L
             ttsQueue.setSession(transition.sessionId, allowOutput = transition.outputAllowed)
             InterpreterRuntimeBridge.mutableState.value =
                 InterpreterRuntimeBridge.mutableState.value.copy(
@@ -257,15 +277,21 @@ class InterpreterForegroundService : Service() {
         }
 
         if (transition.shouldCapture) {
-            recognizer.startAlwaysOn()
+            val targetLang = InterpreterRuntimeBridge.mutableState.value.targetLanguage
             val convId = activeRecordingSessionId
+            val useDirectPcm = speechEngine.usesDirectAudioRecord()
             if (convId != null) {
-                val wavStarted = audioRecorder.start(store.audioFileForSession(convId))
+                val wavStarted = if (useDirectPcm) {
+                    audioRecorder.startExternalPcm(store.audioFileForSession(convId))
+                } else {
+                    audioRecorder.start(store.audioFileForSession(convId))
+                }
                 InterpreterRuntimeBridge.mutableState.value =
                     InterpreterRuntimeBridge.mutableState.value.copy(recordingAudioActive = wavStarted)
             }
+            speechEngine.startAlwaysOn(targetLang)
         } else {
-            recognizer.stopAlwaysOn()
+            speechEngine.stopAlwaysOn()
             val finishedWav = audioRecorder.stop()
             val convId = activeRecordingSessionId
             if (convId != null && finishedWav != null) {
@@ -274,6 +300,38 @@ class InterpreterForegroundService : Service() {
             InterpreterRuntimeBridge.mutableState.value =
                 InterpreterRuntimeBridge.mutableState.value.copy(recordingAudioActive = false)
         }
+    }
+
+    private fun handleDirectTranslation(translatedText: String) {
+        if (stateMachine.mode != AlwaysOnMode.LISTENING) return
+        val cleaned = translatedText.trim()
+        if (cleaned.isEmpty()) return
+        val nowMs = clock.nowMs()
+        val lang = InterpreterRuntimeBridge.mutableState.value.targetLanguage
+        directSeqNo += 1L
+        val chunk = PhraseChunk(
+            sessionId = stateMachine.sessionId,
+            seqNo = directSeqNo,
+            sourceStartMs = nowMs,
+            sourceEndMs = nowMs,
+            hebrewText = "",
+            targetLanguage = lang,
+        )
+        val phrase = TranslatedPhrase(
+            chunk = chunk,
+            translatedText = cleaned,
+            asrDoneMs = nowMs,
+            translationDoneMs = nowMs,
+        )
+        ttsQueue.enqueue(phrase)
+        recordConversationTurn(phrase)
+        InterpreterRuntimeBridge.mutableState.value =
+            InterpreterRuntimeBridge.mutableState.value.copy(
+                latestHebrew = "",
+                latestTranslation = cleaned,
+                telemetry = ttsQueue.telemetry(),
+            )
+        publishState()
     }
 
     private fun handlePartialAsr(partialText: String) {

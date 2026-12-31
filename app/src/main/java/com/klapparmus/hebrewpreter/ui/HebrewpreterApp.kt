@@ -202,9 +202,12 @@ private fun LiveScreen(
         TargetLanguage.ENGLISH -> uiState.voiceStatus.englishOfflineReady
     }
     val aiCoreReady = uiState.aiCoreStatus.state == AiCoreState.AVAILABLE
+    val directSpeechTranslationReady =
+        uiState.asrStatus.directTranslationSupported && uiState.asrStatus.hebrewInstalled
     val asrReady = uiState.asrStatus.onDeviceSupported && uiState.asrStatus.hebrewInstalled
+    val pipelineReady = directSpeechTranslationReady || (aiCoreReady && asrReady)
     val btReady = uiState.audioRoute.bluetoothConnected
-    val allReady = hasMicPermission && aiCoreReady && asrReady && voiceReady && btReady
+    val allReady = hasMicPermission && pipelineReady && voiceReady && btReady
     val isOn = uiState.mode != AlwaysOnMode.OFF
 
     LazyColumn(
@@ -444,18 +447,22 @@ private fun LiveScreen(
 
                     ReadinessRow(
                         title = "Android AICore · Gemma 4",
-                        subtitle = uiState.aiCoreStatus.detail,
-                        ok = aiCoreReady,
-                        actionLabel = if (uiState.aiCoreStatus.state == AiCoreState.DOWNLOADABLE) "Download" else null,
+                        subtitle = if (directSpeechTranslationReady && !aiCoreReady) {
+                            "Bypassed — direct AICore Speech Translation active"
+                        } else {
+                            uiState.aiCoreStatus.detail
+                        },
+                        ok = aiCoreReady || directSpeechTranslationReady,
+                        actionLabel = if (!directSpeechTranslationReady && uiState.aiCoreStatus.state == AiCoreState.DOWNLOADABLE) "Download" else null,
                         onAction = onDownloadAiCore,
                     )
                     HorizontalDivider(color = CardBorder)
 
                     ReadinessRow(
-                        title = "On-Device Hebrew ASR (he-IL)",
+                        title = "On-Device Hebrew Audio (AICore)",
                         subtitle = uiState.asrStatus.detail,
                         ok = asrReady,
-                        actionLabel = if (!asrReady && uiState.asrStatus.hebrewDownloadable) "Install Pack" else null,
+                        actionLabel = if (!asrReady && uiState.asrStatus.hebrewDownloadable && !uiState.asrStatus.downloading) "Download" else null,
                         onAction = onInstallHebrewAsr,
                     )
                     HorizontalDivider(color = CardBorder)

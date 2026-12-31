@@ -22,6 +22,9 @@ class SessionAudioRecorder {
     private val recording = AtomicBoolean(false)
     private var workerThread: Thread? = null
     private var activeFile: File? = null
+    private var externalRaf: RandomAccessFile? = null
+    private var externalPcmBytes: Long = 0L
+    private val externalLock = Any()
 
     @SuppressLint("MissingPermission")
     fun start(outputWavFile: File): Boolean {
@@ -71,6 +74,44 @@ class SessionAudioRecorder {
         }
     }
 
+    /**
+     * Opens a local 16 kHz mono WAV file to receive PCM chunks tapped from an existing
+     * AudioRecord capture loop (avoids Android concurrent-mic contention).
+     */
+    fun startExternalPcm(outputWavFile: File): Boolean {
+        stop()
+        return synchronized(externalLock) {
+            try {
+                outputWavFile.parentFile?.mkdirs()
+                val raf = RandomAccessFile(outputWavFile, "rw")
+                raf.setLength(0L)
+                raf.write(ByteArray(44))
+                externalRaf = raf
+                externalPcmBytes = 0L
+                activeFile = outputWavFile
+                recording.set(true)
+                PrivacySafeLogger.event("session_audio_recording_started", "mode" to "external_pcm")
+                true
+            } catch (_: Throwable) {
+                PrivacySafeLogger.warn("session_audio_recording_unavailable")
+                false
+            }
+        }
+    }
+
+    fun writeExternalPcm(pcmBytes: ByteArray, length: Int) {
+        if (!recording.get() || length <= 0) return
+        synchronized(externalLock) {
+            val raf = externalRaf ?: return
+            try {
+                raf.write(pcmBytes, 0, length)
+                externalPcmBytes += length
+            } catch (_: Throwable) {
+                PrivacySafeLogger.warn("session_wav_write_error")
+            }
+        }
+    }
+
     fun stop(): File? {
         recording.set(false)
         try {
@@ -78,6 +119,21 @@ class SessionAudioRecorder {
         } catch (_: InterruptedException) {
         }
         workerThread = null
+        synchronized(externalLock) {
+            externalRaf?.let { raf ->
+                try {
+                    writeWavHeader(raf, externalPcmBytes, sampleRate = 16_000, channels = 1, bitsPerSample = 16)
+                } catch (_: Throwable) {
+                    PrivacySafeLogger.warn("session_wav_write_error")
+                }
+                try {
+                    raf.close()
+                } catch (_: Throwable) {
+                }
+            }
+            externalRaf = null
+            externalPcmBytes = 0L
+        }
         val finished = activeFile
         activeFile = null
         return finished?.takeIf { it.exists() && it.length() > 44L }

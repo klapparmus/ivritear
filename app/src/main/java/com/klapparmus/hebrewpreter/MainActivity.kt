@@ -14,9 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.klapparmus.hebrewpreter.ai.AiCoreGemma4Translator
+import com.klapparmus.hebrewpreter.audio.AiCoreSpeechEngine
 import com.klapparmus.hebrewpreter.audio.AndroidTtsAdapter
 import com.klapparmus.hebrewpreter.audio.BluetoothRouteGuard
-import com.klapparmus.hebrewpreter.audio.OnDeviceHebrewRecognizer
 import com.klapparmus.hebrewpreter.benchmark.BenchmarkRunner
 import com.klapparmus.hebrewpreter.core.AlwaysOnMode
 import com.klapparmus.hebrewpreter.data.LocalConversationStore
@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var store: LocalConversationStore
     private lateinit var readinessTranslator: AiCoreGemma4Translator
     private lateinit var readinessRouteGuard: BluetoothRouteGuard
-    private lateinit var readinessRecognizer: OnDeviceHebrewRecognizer
+    private lateinit var readinessSpeechEngine: AiCoreSpeechEngine
     private lateinit var readinessTts: AndroidTtsAdapter
 
     private val permissionLauncher = registerForActivityResult(
@@ -52,10 +52,10 @@ class MainActivity : ComponentActivity() {
             InterpreterRuntimeBridge.mutableState.value =
                 InterpreterRuntimeBridge.mutableState.value.copy(audioRoute = route)
         }
-        readinessRecognizer = OnDeviceHebrewRecognizer(
+        readinessSpeechEngine = AiCoreSpeechEngine(
             context = applicationContext,
-            onPartialText = {},
-            onFinalText = {},
+            onPartialHebrew = {},
+            onFinalHebrew = {},
         )
         readinessTts = AndroidTtsAdapter(
             context = applicationContext,
@@ -81,10 +81,17 @@ class MainActivity : ComponentActivity() {
                     store = store,
                     onRequestMicPermission = { requestRequiredPermissions() },
                     onDownloadAiCore = { startAiCoreDownload() },
-                    onInstallHebrewAsr = { readinessRecognizer.triggerHebrewModelDownload() },
+                    onInstallHebrewAsr = {
+                        readinessSpeechEngine.triggerDownload(
+                            InterpreterRuntimeBridge.state.value.targetLanguage,
+                        )
+                    },
                     onRefreshReadiness = { refreshReadiness() },
                     onToggleAlwaysOn = { toggleAlwaysOn() },
-                    onSelectLanguage = { InterpreterRuntimeBridge.setTargetLanguage(it) },
+                    onSelectLanguage = { lang ->
+                        InterpreterRuntimeBridge.setTargetLanguage(lang)
+                        readinessSpeechEngine.probeReadiness(lang)
+                    },
                     onRunBenchmark = { onProgress ->
                         withContext(Dispatchers.Default) {
                             BenchmarkRunner.runAgainstTranslator(
@@ -107,6 +114,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        readinessSpeechEngine.close()
         readinessRouteGuard.stopMonitoring()
         readinessTts.shutdown()
         readinessTranslator.close()
@@ -115,7 +123,7 @@ class MainActivity : ComponentActivity() {
 
     private fun observeReadinessFlows() {
         lifecycleScope.launch {
-            readinessRecognizer.asrStatus.collect { asr ->
+            readinessSpeechEngine.status.collect { asr ->
                 InterpreterRuntimeBridge.mutableState.value =
                     InterpreterRuntimeBridge.mutableState.value.copy(asrStatus = asr)
             }
@@ -132,7 +140,7 @@ class MainActivity : ComponentActivity() {
         val route = readinessRouteGuard.refresh("activity_refresh")
         InterpreterRuntimeBridge.mutableState.value =
             InterpreterRuntimeBridge.mutableState.value.copy(audioRoute = route)
-        readinessRecognizer.checkHebrewPackSupport()
+        readinessSpeechEngine.probeReadiness(InterpreterRuntimeBridge.state.value.targetLanguage)
         readinessTts.refreshOfflineVoices()
         lifecycleScope.launch {
             val aiStatus = readinessTranslator.checkAvailability()

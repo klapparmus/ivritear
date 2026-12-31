@@ -17,11 +17,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.Executors
 
+enum class HebrewAudioBackend {
+    CHECKING,
+    AICORE_SPEECH_TRANSLATION,
+    AICORE_GENAI_ASR,
+    PLATFORM_ON_DEVICE_ASR,
+    UNAVAILABLE,
+}
+
 data class OfflineHebrewAsrStatus(
     val onDeviceSupported: Boolean = false,
     val hebrewInstalled: Boolean = false,
     val hebrewDownloadable: Boolean = false,
-    val detail: String = "Checking on-device Hebrew ASR...",
+    val detail: String = "Checking on-device Hebrew audio (AICore)...",
+    val backend: HebrewAudioBackend = HebrewAudioBackend.CHECKING,
+    val directTranslationSupported: Boolean = false,
+    val downloading: Boolean = false,
+    val diagnosticSummary: String = "",
 )
 
 /**
