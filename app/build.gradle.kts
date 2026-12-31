@@ -29,14 +29,14 @@ val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
 
 android {
     namespace = "com.klapparmus.hebrewpreter"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.klapparmus.hebrewpreter"
         minSdk = 31
-        targetSdk = 35
-        versionCode = 1
-        versionName = "2.0.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -57,7 +57,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }

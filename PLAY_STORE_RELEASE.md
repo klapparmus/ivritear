@@ -1,6 +1,6 @@
 # Google Play Console Release Guide — Hebrewpreter
 
-This repository builds a Play-Store-ready Android App Bundle (`.aab`) with package ID **`com.klapparmus.hebrewpreter`** (`targetSdk = 35`, `minSdk = 31`).
+This repository builds a Play-Store-ready Android App Bundle (`.aab`) with package ID **`com.klapparmus.hebrewpreter`** (`targetSdk = 36`, `minSdk = 31`).
 
 ---
 
@@ -53,7 +53,7 @@ Re-run the **Android CI** workflow (Actions → Android CI → **Run workflow**)
 2. Click **Create new release**.
 3. Under **App signing**, click **Choose signing key → Use Google-generated key** (Google Play App Signing manages the final Play Store key while your upload keystore signs every future update).
 4. Upload **`app-release.aab`** under **App bundles**.
-5. Enter release name `2.0.0 (1)` and release notes → **Next → Save → Roll out to Internal testing**.
+5. Enter release name `2.0.1 (2)` and release notes → **Next → Save → Roll out to Internal testing**.
 
 ---
 
